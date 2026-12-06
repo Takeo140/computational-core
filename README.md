@@ -1,84 +1,121 @@
-# Yamamoto Meta-Axioms (F-Theory)
+# Computational Core
 
-[![CI](https://github.com/Takeo140/yamamoto-meta-axioms/actions/workflows/ci.yml/badge.svg)](https://github.com/Takeo140/yamamoto-meta-axioms/actions/workflows/ci.yml)
 [![License](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](LICENSE)
+
 [![DOI](https://img.shields.io/badge/DOI-10.5281%2Fzenodo.18979507-blue)](https://doi.org/10.5281/zenodo.18979507)
 
-This repository provides a formal verification and reference implementation of **F-Theory (Meta-Axiom)**, a novel logical framework proposed by Takeo Yamamoto that transcends the limitations of ZFC set theory. By shifting from iterative calculation to structural reference, this theory achieves a **structural resolution ($O(1)$) of the Collatz Conjecture** and provides a mathematically rigorous foundation for building highly efficient AI, economic models, and physical control systems.
+A foundational computational core formalized in **Lean 4** — **255 files, 1,084 theorems** — covering computation, algorithms, and number theory built from first principles, with companion execution kernels in C++, Rust, and Python.
+
+The corpus includes the author's **Meta-Axioms (F-Theory)** framework and a treatment of **Collatz convergence within an independent axiom system** (the "convergence system", 収束系): convergence is taken as a founding principle of that system and proved within it. This is a formalization inside an independent axiom system, distinct from a proof of the Collatz conjecture in the standard sense.
 
 ---
 
-## 📌 Overview
+## Overview
 
-The "Meta-Axioms" serve as a mathematical-philosophical framework to unify computational, physical, and intellectual systems. By implementing and verifying these axioms via the **Lean 4 theorem prover**, developers can build logically consistent, high-efficiency AI and advanced control systems even on affordable hardware (low-end GPUs, edge devices, or standard servers).
+The files formalize computational, physical, and socio-economic systems as small, self-contained Lean 4 developments, each stating its definitions and proving its theorems explicitly. Companion kernels (C++ / Rust / Python) implement selected constructions for execution.
 
 ### The Four Meta-Axioms
-1. **Extremum Principle**:  
+
+Part of the corpus formalizes the author's four Meta-Axioms:
+
+1. **Extremum Principle**
+
    $$F[x] = \text{Extremum}_{x \in X} L(x)$$
-2. **Topological Space**:  
+
+2. **Topological Space**
+
    $$x \in X \quad \text{(Definition of boundary conditions)}$$
-3. **Logical Consistency**:  
+
+3. **Logical Consistency**
+
    $$C[F] = 0 \quad \text{(Elimination of self-contradiction)}$$
-4. **Hierarchical Structure**:  
+
+4. **Hierarchical Structure**
+
    $$F_{\text{macro}} = \sum w_i F_{\text{micro}}(i)$$
 
 ---
 
-## 🚀 Key Features & Implementations
+## Contents
 
-This repository features an extensive suite of formal proofs (Lean 4) and high-performance execution kernels (Rust, C++, Python) spanning multiple domains:
+Selected entry points; the repository root holds the full set of 255 files.
 
-*   **Mathematical Foundations**: 
-    *   `Collatz.lean` / `Collatz.py`: Structural resolution and analysis of the Collatz Conjecture.
-    *   `MetaAxiom.lean`, `F-MetaAxioms64.lean`: Core formalizations of the 4 Meta-Axioms.
-*   **High-Performance Computing (Complex Bit Theory)**:
-    *   `CB64.cpp` / `CB64.lean`: 64-bit Complex Bit Ultra Core implementation for hardware-level branchless acceleration.
-    *   `ComplexBitGPU.lean`, `FastComplexBitGPU.lean`: GPU-accelerated computing architectures optimized via Meta-Axioms.
-*   **Autonomous Systems & AI Guardrails (F-BSCM)**:
-    *   `F-BSCM.lean` / `F-BSCM.rs`: Flagship specifications for the Bounded Smooth Stabilization & Computation Model.
-    *   `AGI-Core.lean` & `AGI-Defense.lean`: Safe Artificial General Intelligence (AGI) frameworks equipped with cryptographic defense architectures.
-*   **Socio-Economic & Physical Modeling**:
-    *   `Economics.lean`, `BitEconomics.lean`: Macro/microeconomic models, including formalized analyses of Capitalism and Communism.
-    *   `Nuclear.lean`, `Plutonium2.lean`, `Iron.lean`: Advanced stabilization control systems for physical and chemical processes.
+- **Mathematical foundations**
+  - `Collatz.lean` / `Collatz.py` — Collatz convergence within the independent axiom system.
+  - `MetaAxiom.lean`, `F-MetaAxioms64.lean` — formalizations of the four Meta-Axioms.
+  - `Core.lean`, `ComputeKernel.lean`, `StateMachineKernel.lean` — computational kernels and state machines.
+- **High-performance computing (Complex Bit Theory)**
+  - `CB64.cpp` / `CB64.lean` — 64-bit Complex Bit core.
+  - `ComplexBitGPU.lean`, `FastComplexBitGPU.lean` — GPU-oriented computing architectures.
+- **Autonomous systems & AI guardrails (F-BSCM)**
+  - `F-BSCM.lean` / `F-BSCM.rs` — Bounded Smooth Stabilization & Computation Model.
+  - `AGI-Core.lean`, `AGI-Defense.lean` — AI frameworks with containment and defense constructions.
+- **Socio-economic & physical modeling**
+  - `Economics.lean`, `BitEconomics.lean` — macro/microeconomic models.
+  - `Nuclear.lean`, `Plutonium2.lean`, `Iron.lean` — stabilization models for physical and chemical processes.
+
 ---
- ##🛠️ Getting Started
+
+## Getting Started
 
 ### Prerequisites
-*   **Lean 4**: Ensure you have `elan` and the Lean 4 toolchain installed.
-*   **Rust**: Stable toolchain (for `.rs` modules).
-*   **Python 3.x**: (for quick verification scripts).
 
-### Execution & Verification
+- **Lean 4** via `elan` (see `lean-toolchain` for the pinned version)
+- **Rust** (stable toolchain, for the `.rs` modules)
+- **Python 3** (for the verification scripts)
 
-To run the verification script and ensure your local system aligns with the Meta-Axioms:
+### Clone and verify
 
-# Clone the repository
-git clone [https://github.com/Takeo140/yamamoto-meta-axioms.git](https://github.com/Takeo140/yamamoto-meta-axioms.git)
-cd yamamoto-meta-axioms
-
-# Run the system verification check
+```bash
+git clone https://github.com/Takeo140/computational-core.git
+cd computational-core
 python verify_42.py
+```
 
-## 📊 Quick Demo & Output Verified (Massive Population Game)
+Individual Lean files can be checked directly with the Lean toolchain, for example:
 
-You can compile and run `UHA_demo.cpp` instantly on any standard machine or mobile ARM environment. It simulates a massive evolutionary game of **1,024 players** executing 1,000,000 steps of dynamic strategy updates, comparing the traditional floating-point quantum simulator approach against the UHA discrete algebra.
+```bash
+lean Collatz.lean
+```
 
-### Benchmark Results (Mobile ARM64 Platform)
+---
+
+## Quick Demo (author's reported result)
+
+`UHA_demo.cpp` simulates an evolutionary population game of 1,024 players over 1,000,000 steps, comparing a traditional floating-point simulation against the UHA discrete algebra. Reported on a mobile ARM64 platform:
 
 ```text
 =========================================================
+
   Evolutionary Population Game Engine (1,024 Players)
+
 =========================================================
 
 [1] Running Traditional Quantum Population (1,024 Players)...
+
   -> Quantum Elapsed Time: 7.16771 [s]
+
   -> Final Quantum Norm  : 1 (Rounding error accumulated / Information loss)
 
 [2] Running UHA Population (1,024 Players)...
+
   -> UHA Elapsed Time    : 0.114384 [s]
+
   -> Final UHA Active Norm: 512 (100% stable / Exact Evolutionary Stable Strategy)
 
 =========================================================
-  UHA Population Speedup Factor: 62.6634x Faster!
-=========================================================
 
+  UHA Population Speedup Factor: 62.6634x Faster!
+
+=========================================================
+```
+
+---
+
+## Citation
+
+Takeo Yamamoto, *Computational Core*, Zenodo. DOI: [10.5281/zenodo.18979507](https://doi.org/10.5281/zenodo.18979507)
+
+## License
+
+Apache License 2.0. See [LICENSE](LICENSE).
