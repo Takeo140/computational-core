@@ -198,6 +198,7 @@ theorem vadd_tanh (a b : ℝ) : vadd (tanh a) (tanh b) = tanh (a + b) := by
   rw [tanh_eq_sinh_div_cosh, tanh_eq_sinh_div_cosh, tanh_eq_sinh_div_cosh,
     sinh_add, cosh_add]
   field_simp
+  ring
 
 /-! ## 発展: 因果律の不変性 -/
 
@@ -256,6 +257,7 @@ theorem doppler {v : ℝ} (hv : |v| < 1) (ω : ℝ) :
     rw [mul_pow, γ_sq hv, sq_sqrt (div_nonneg h1.le h2.le),
       show 1 - v ^ 2 = (1 - v) * (1 + v) by ring]
     field_simp
+    ring
   unfold boost
   dsimp only
   rw [← key]; ring
