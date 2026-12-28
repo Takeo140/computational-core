@@ -5,7 +5,7 @@
 -/
 import Mathlib.Analysis.InnerProductSpace.PiL2
 import Mathlib.Analysis.SpecialFunctions.Sqrt
-import Mathlib.Analysis.Complex.Trigonometric
+import Mathlib
 
 noncomputable section
 
