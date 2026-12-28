@@ -1,31 +1,39 @@
-# SR-AI：特殊相対性理論 物理AI パッケージ (`c = 1`)
+# SR-AI: Special-Relativity Physical AI Package (`c = 1`)
 
-ご提示の Lean 4 形式化（`SpecialRelativity.lean` / `namespace SR`）を数学的カーネルとして構築した、**Python 実行版 AI + ブラウザ対話版 Web アプリ + 自動テスト + Lean 4 原典** の完全パッケージです。
+A complete package built on the Lean 4 formalization (`SpecialRelativity.lean`, `namespace SR`) as its mathematical kernel: **a Python AI implementation, an interactive browser app, automated tests, and the Lean 4 source**.
 
-## 収録ファイル
+## Files
 
-- `SpecialRelativity.lean` — Lean 4 + Mathlib の特殊相対性理論 形式化コード（原典）
-- `sr_ai.py` — 外部ライブラリ不要の Python 3 物理AI本体
-  - `RelativisticCausalAttention`: 過去光円錐マスク & 固有時間重み付け（ローレンツ不変アテンション）
-  - `TwinParadoxPlanner`: 逆三角不等式（`SR.twin_paradox`）に基づく最長固有時間ルート探索
-  - `VelocityAdditionLayer`: `SR.vadd` による光速未満保証の再帰更新層
-  - `RelativisticHMC`: 質量殻 `E² - p² = m²` を用いた発散しない物理最適化AI（古典的運動量SGDとの比較付き）
-  - `verify_theorems()`: 全14定理のランダム数値監査
-- `test_sr_ai.py` — `unittest` による自動検証テスト
-- `sr_ai.html` — ブラウザでそのまま開けるインタラクティブ物理AI Web アプリ
-  - タブ1: 因果時空AI（ミンコフスキー図 + AI推論コンソール + ブースト再生）
-  - タブ2: 速度合成層（`SR.vadd` vs 線形加算・`SR.boost_comp` 検証）
-  - タブ3: 物理最適化AI（Relativistic HMC vs 古典的運動量SGD のリアルタイム比較）
-  - タブ4: E-p 質量殻 & Lean 4 定理ライブ監査
+- `SpecialRelativity.lean` — Lean 4 + Mathlib formalization of special relativity (source)
+- `sr_ai.py` — dependency-free Python 3 physical AI
+  - `RelativisticCausalAttention`: past-light-cone mask with proper-time weighting (Lorentz-invariant attention)
+  - `TwinParadoxPlanner`: longest-proper-time route search based on the reverse triangle inequality (`SR.twin_paradox`)
+  - `VelocityAdditionLayer`: recurrent update layer with a subluminal guarantee via `SR.vadd`
+  - `RelativisticHMC`: physics optimizer on the mass shell `E² - p² = m²`, with a classical momentum-SGD comparison
+  - `verify_theorems()`: randomized numerical audit of all 14 theorems
+- `test_sr_ai.py` — automated `unittest` verification tests
+- `sr_ai.html` — interactive physical-AI web app that opens directly in a browser
+  - Tab 1: causal spacetime AI (Minkowski diagram, AI inference console, boost playback)
+  - Tab 2: velocity-addition layer (`SR.vadd` vs linear addition, `SR.boost_comp` check)
+  - Tab 3: physics optimizer AI (Relativistic HMC vs classical momentum SGD, live comparison)
+  - Tab 4: E-p mass shell and live Lean 4 theorem audit
 
-## 実行方法
+## Running
 
 ```bash
-# Python 物理AI デモ実行（観測者ブースト速度 v は任意指定可能）
+# Python physical-AI demo (observer boost velocity v is configurable)
 python3 sr_ai.py --v 0.6
 
-# 自動テスト実行
+# Automated tests
 python3 -m unittest test_sr_ai.py -v
 ```
 
-`sr_ai.html` は任意のモダンブラウザで直接開くだけで動作します（インターネット接続がある場合は Tailwind CSS / Lucide Icons を CDN から読み込みます）。
+`sr_ai.html` works by opening it in any modern browser (with an internet connection it loads Tailwind CSS / Lucide Icons from a CDN).
+
+## Scope
+
+This is a physics-constrained computation kernel: causal structure and speed limits cannot break. It is not a trained model; learning and real-data validation are outside its scope.
+
+## License
+
+Apache-2.0.
