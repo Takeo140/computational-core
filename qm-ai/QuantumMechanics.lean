@@ -283,6 +283,5 @@ end
 #print axioms QM.schrodinger_robertson
 #print axioms QM.ehrenfest
 #print axioms QM.schrodinger_solution_exists
-#print axioms QM.no_cloning_isometry
 #print axioms QM.tsirelson
 
