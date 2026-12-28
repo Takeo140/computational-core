@@ -93,6 +93,7 @@
           <i data-lucide="shield-check" class="w-3.5 h-3.5"></i>
           E-p & 定理監査
         </button>
+      <button id="tab-lab" class="tab-btn whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-medium border border-transparent text-slate-400 hover:text-slate-200 hover:bg-slate-900 transition">発展ラボ</button>
       </nav>
     </div>
   </header>
@@ -184,7 +185,7 @@
             <div class="pt-2.5 border-t border-slate-800 space-y-2">
               <div class="flex flex-wrap gap-1.5">
                 <button data-prompt="現在の時空で因果推論を実行して" class="quick-prompt px-2 py-1 rounded-md bg-slate-800/90 hover:bg-slate-700 text-[10px] text-cyan-300 border border-slate-700/80 transition">因果推論を実行</button>
-                <button data-prompt="双子のパラドックスで最適経路を比較して" class="quick-prompt px-2 py-1 rounded-md bg-slate-800/90 hover:bg-slate-700 text-[10px] text-emerald-300 border border-slate-700/80 transition">双子の経路比較</button>
+                <button data-prompt="双子のパラドックスで経路の固有時間を比較して" class="quick-prompt px-2 py-1 rounded-md bg-slate-800/90 hover:bg-slate-700 text-[10px] text-emerald-300 border border-slate-700/80 transition">双子の経路比較</button>
                 <button data-prompt="今のブースト速度で不変量を検証して" class="quick-prompt px-2 py-1 rounded-md bg-slate-800/90 hover:bg-slate-700 text-[10px] text-amber-300 border border-slate-700/80 transition">不変量を検証</button>
               </div>
               <form id="chat-form" class="flex gap-2">
@@ -198,7 +199,7 @@
           <div class="bg-slate-900/70 border border-slate-800 rounded-2xl p-4 flex-1 flex flex-col gap-2">
             <div class="flex items-center justify-between">
               <h3 class="text-xs font-semibold text-white">固有時間アテンション重み (τ = √(Δt² - Δx²))</h3>
-              <span id="optimal-tau-badge" class="text-[10px] font-mono-tech px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">最大 Στ = 0.00</span>
+              <span id="optimal-tau-badge" class="text-[10px] font-mono-tech px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">連鎖 Στ = 0.00</span>
             </div>
             <div class="overflow-x-auto max-h-[168px] overflow-y-auto scrollbar-thin">
               <table class="w-full text-[11px] font-mono-tech">
@@ -499,7 +500,7 @@
                 <i data-lucide="file-check-2" class="w-4 h-4 text-emerald-400"></i>
                 Lean 4 定理ライブ数値監査
               </h2>
-              <p class="text-[11px] text-slate-400 mt-0.5">提供された <span class="font-mono-tech text-slate-300">namespace SR</span> の全定理をランダム入力で検証します。</p>
+              <p class="text-[11px] text-slate-400 mt-0.5">提供された <span class="font-mono-tech text-slate-300">namespace SR</span> の基本14定理をランダム入力で数値検査します。</p>
             </div>
             <button id="btn-run-fuzz" class="px-3 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold text-xs transition flex items-center gap-1.5">
               <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
@@ -522,6 +523,7 @@
         </div>
       </div>
     </section>
+<section id="view-lab" class="hidden grid grid-cols-1 lg:grid-cols-3 gap-4"><div class="bg-slate-900/70 border border-slate-800 rounded-2xl p-4 space-y-3 min-w-0"><div><h2 class="text-sm font-semibold text-white">トーマス–ウィグナー回転</h2><p class="text-[11px] text-slate-400">直交しない2回のブースト = 1回のブースト + 空間回転</p></div><label class="block text-[11px] text-slate-300"><span class="flex justify-between"><span>v₁</span><span id="tw-1-v" class="font-mono-tech text-violet-300"></span></span><input id="tw-1" type="range" min="0" max="0.99" step="0.01" value="0.6" class="w-full" /></label><label class="block text-[11px] text-slate-300"><span class="flex justify-between"><span>v₂</span><span id="tw-2-v" class="font-mono-tech text-violet-300"></span></span><input id="tw-2" type="range" min="0" max="0.99" step="0.01" value="0.6" class="w-full" /></label><label class="block text-[11px] text-slate-300"><span class="flex justify-between"><span>v₁ と v₂ のなす角（度）</span><span id="tw-a-v" class="font-mono-tech text-violet-300"></span></span><input id="tw-a" type="range" min="0" max="180" step="1" value="90" class="w-full" /></label><canvas id="tw-c" role="img" aria-label="速度の合成" class="w-full rounded-xl border border-slate-800 bg-slate-950 block" style="height:200px"></canvas><div id="tw-o" class="text-[11px] font-mono-tech text-slate-300 bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 leading-relaxed"></div></div><div class="bg-slate-900/70 border border-slate-800 rounded-2xl p-4 space-y-3 min-w-0"><div><h2 class="text-sm font-semibold text-white">ドップラー効果と光行差</h2><p class="text-[11px] text-slate-400">静止系で等方的な光を、速度 v の観測者が見る方向と色</p></div><label class="block text-[11px] text-slate-300"><span class="flex justify-between"><span>観測者速度 v</span><span id="db-v-v" class="font-mono-tech text-violet-300"></span></span><input id="db-v" type="range" min="-0.95" max="0.95" step="0.01" value="0.6" class="w-full" /></label><canvas id="db-c" role="img" aria-label="光行差" class="w-full rounded-xl border border-slate-800 bg-slate-950 block" style="height:240px"></canvas><div id="db-o" class="text-[11px] font-mono-tech text-slate-300 bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 leading-relaxed"></div></div><div class="bg-slate-900/70 border border-slate-800 rounded-2xl p-4 space-y-3 min-w-0"><div><h2 class="text-sm font-semibold text-white">相対論的 HMC サンプラー</h2><p class="text-[11px] text-slate-400">exp(−x⁴/4) を Metropolis 補正付き HMC で抽出（ニュートン版と比較）</p></div><label class="block text-[11px] text-slate-300"><span class="flex justify-between"><span>ステップ幅 ε</span><span id="hm-dt-v" class="font-mono-tech text-violet-300"></span></span><input id="hm-dt" type="range" min="0.1" max="2.5" step="0.1" value="1.2" class="w-full" /></label><canvas id="hm-c" role="img" aria-label="サンプル分布" class="w-full rounded-xl border border-slate-800 bg-slate-950 block" style="height:190px"></canvas><div id="hm-o" class="text-[11px] font-mono-tech text-slate-300 bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 leading-relaxed"></div><button id="hm-run" class="px-3 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold text-xs">4000サンプル実行</button></div></section>
   </main>
 
   <script>
@@ -703,7 +705,7 @@
         it.weight = totalScore > 0 ? it.rawScore / totalScore : 0;
       });
 
-      // Optimal causal path to query (Twin Paradox: max sum of properTime)
+      // Optimal causal path to query (max number of events, then max proper time)
       const nodes = [...state.events.map(e => ({ id: e.id, label: e.label, t: e.t, x: e.x })), { id: "Q", label: "Query", t: q[0], x: q[1] }];
       // Filter nodes causally reachable to Q
       const reachable = nodes.filter(n => n.id === "Q" || (q[0] - n.t >= 0 && Math.abs(q[1] - n.x) <= q[0] - n.t + 1e-6));
@@ -713,6 +715,7 @@
       const nCount = reachable.length;
       const dp = new Array(nCount).fill(-1);
       const prev = new Array(nCount).fill(-1);
+      const hops = new Array(nCount).fill(0);
       const qIdx = reachable.findIndex(n => n.id === "Q");
 
       for (let i = 0; i < nCount; i++) {
@@ -722,7 +725,9 @@
           const dx = reachable[i].x - reachable[j].x;
           if (dt > 1e-6 && Math.abs(dx) <= dt + 1e-6) {
             const tauStep = SR.properTime([dt, dx]);
-            if (dp[j] + tauStep > dp[i]) {
+            const better = hops[j] + 1 > hops[i] || (hops[j] + 1 === hops[i] && dp[j] + tauStep > dp[i]);
+            if (better) {
+              hops[i] = hops[j] + 1;
               dp[i] = dp[j] + tauStep;
               prev[i] = j;
             }
@@ -956,7 +961,7 @@
       document.getElementById("gamma-val").textContent = fmt(SR.γ(v), 3);
       document.getElementById("inv-err").textContent = fmtSci(analysis.maxInvErr);
       document.getElementById("inv-roundtrip").textContent = fmtSci(analysis.maxRtErr);
-      document.getElementById("optimal-tau-badge").textContent = `最大 Στ = ${fmt(analysis.optimalTau, 2)}`;
+      document.getElementById("optimal-tau-badge").textContent = `連鎖 Στ = ${fmt(analysis.optimalTau, 2)}`;
 
       // Update attention table
       const tbody = document.getElementById("attention-tbody");
@@ -1007,8 +1012,8 @@
       if (p.includes("双子") || p.includes("経路") || p.includes("twin")) {
         const chainStr = a.path.map(n => n.id).join(" → ");
         return `
-          <div class="text-[10px] font-mono-tech text-emerald-400">定理発動: SR.twin_paradox (逆向きの三角不等式)</div>
-          <p>現在の時空で到達可能な最長固有時間ルートは <strong class="text-white">${chainStr}</strong> で、累積固有時間は <strong class="text-emerald-300">Στ = ${fmt(a.optimalTau, 3)}</strong> です。</p>
+          <div class="text-[10px] font-mono-tech text-emerald-400">関連定理: SR.twin_paradox (逆向きの三角不等式)</div>
+          <p>現在の時空で最も多くの事象を経由する因果連鎖は <strong class="text-white">${chainStr}</strong> で、累積固有時間は <strong class="text-emerald-300">Στ = ${fmt(a.optimalTau, 3)}</strong> です。</p>
           <p class="text-slate-400">始点から直接まっすぐ結ぶ直線世界線の固有時間は <span class="font-mono-tech text-amber-300">${fmt(a.directTau, 3)}</span> となり、<span class="font-mono-tech">τ(a) + τ(b) ≤ τ(a + b)</span> が厳密に成立しています。</p>
         `;
       }
@@ -1611,7 +1616,7 @@
     // =========================================================
     function switchTab(tab) {
       state.activeTab = tab;
-      ["causal", "vadd", "phys", "audit"].forEach(k => {
+      ["causal", "vadd", "phys", "audit", "lab"].forEach(k => {
         document.getElementById(`view-${k}`).classList.toggle("hidden", k !== tab);
         const btn = document.getElementById(`tab-${k}`);
         if (k === tab) {
@@ -1626,6 +1631,7 @@
       if (tab === "vadd") renderVaddLab();
       if (tab === "phys") renderPhysLab();
       if (tab === "audit") renderEPLab();
+      if (tab === "lab") renderLab();
     }
 
     function stopBoostAnimation() {
@@ -1646,6 +1652,89 @@
       document.getElementById("boost-slider").value = String(state.boostV);
       if (state.activeTab === "causal") renderSpacetime();
       animFrameId = requestAnimationFrame(tickBoost);
+    }
+
+
+    function labCanvas(id) {
+      const c = document.getElementById(id), r = c.getBoundingClientRect(), d = Math.min(window.devicePixelRatio || 1, 2);
+      c.width = Math.max(1, r.width * d); c.height = Math.max(1, r.height * d);
+      const ctx = c.getContext("2d"); ctx.setTransform(d, 0, 0, d, 0, 0); ctx.clearRect(0, 0, r.width, r.height);
+      ctx.font = "10px JetBrains Mono, monospace";
+      return { ctx, w: r.width, h: r.height };
+    }
+    function labLine(ctx, pts, color, width = 2, dash = []) {
+      ctx.save(); ctx.strokeStyle = color; ctx.lineWidth = width; ctx.setLineDash(dash); ctx.beginPath();
+      pts.forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])); ctx.stroke(); ctx.restore();
+    }
+    const val = id => parseFloat(document.getElementById(id).value);
+    const put = (id, t) => { document.getElementById(id).textContent = t; };
+
+    function drawWigner() {
+      const a = val("tw-1"), b = val("tw-2"), th = val("tw-a") * Math.PI / 180;
+      put("tw-1-v", a.toFixed(2) + "c"); put("tw-2-v", b.toFixed(2) + "c"); put("tw-a-v", val("tw-a") + "°");
+      const g1 = SR.γ(a), g2 = SR.γ(b), v2 = [b * Math.cos(th), b * Math.sin(th)], dot = a * v2[0];
+      // u = v1 ⊕ v2（v1 の静止系で測った v2 を合成）
+      const k = 1 / (1 + dot), u = [k * (a + v2[0] / g1 + g1 / (1 + g1) * dot * a), k * (v2[1] / g1)];
+      const g = g1 * g2 * (1 + dot);
+      const cos = Math.max(-1, Math.min(1, (1 + g + g1 + g2) ** 2 / ((1 + g) * (1 + g1) * (1 + g2)) - 1));
+      const { ctx, w, h } = labCanvas("tw-c");
+      const R = Math.min(w / 2, h - 20) - 6, O = [w / 2, h - 14], P = v => [O[0] + v[0] * R, O[1] - v[1] * R];
+      ctx.strokeStyle = "rgba(34,211,238,0.5)"; ctx.beginPath(); ctx.arc(O[0], O[1], R, Math.PI, 2 * Math.PI); ctx.stroke();
+      labLine(ctx, [O, P([a, 0])], "#34d399", 3); labLine(ctx, [O, P(v2)], "#fbbf24", 3); labLine(ctx, [O, P(u)], "#a78bfa", 3);
+      ctx.fillStyle = "#34d399"; ctx.fillText("v₁", 8, 14); ctx.fillStyle = "#fbbf24"; ctx.fillText("v₂", 34, 14); ctx.fillStyle = "#a78bfa"; ctx.fillText("v₁⊕v₂", 60, 14);
+      put("tw-o", `|v₁⊕v₂| = ${Math.hypot(u[0], u[1]).toFixed(5)}c ／ Wigner回転 ${(Math.acos(cos) * 180 / Math.PI).toFixed(3)}°`);
+    }
+    function drawDoppler() {
+      const v = val("db-v"), g = SR.γ(v); put("db-v-v", v.toFixed(2) + "c");
+      const { ctx, w, h } = labCanvas("db-c");
+      const O = [w / 2, h / 2], R = Math.min(w, h) / 2 - 14;
+      for (let i = 0; i < 48; i++) {
+        const t = i / 48 * 2 * Math.PI, D = g * (1 - v * Math.cos(t));
+        const t2 = Math.atan2(Math.sin(t), g * (Math.cos(t) - v));
+        const hue = Math.max(0, Math.min(270, 135 + 110 * Math.log(D)));
+        labLine(ctx, [O, [O[0] + R * Math.cos(t2), O[1] - R * Math.sin(t2)]], `hsl(${hue},80%,60%)`, 1.5);
+      }
+      ctx.fillStyle = "#94a3b8"; ctx.fillText("x（観測者の運動方向 →）", 8, 14);
+      put("db-o", `追いかける光（進行方向）: 周波数 ×${(g * (1 - v)).toFixed(3)} ／ 向かってくる光: ×${(g * (1 + v)).toFixed(3)}`);
+    }
+    function hmcRun(dt, rel) {
+      const U = x => x ** 4 / 4, dU = x => x ** 3;
+      const K = p => rel ? Math.sqrt(p * p + 1) : p * p / 2, vel = p => rel ? p / Math.sqrt(p * p + 1) : p;
+      const momentum = () => {
+        if (!rel) return Math.sqrt(-2 * Math.log(1 - Math.random())) * Math.cos(2 * Math.PI * Math.random());
+        for (;;) { const p = -Math.log(1 - Math.random()) * (Math.random() < 0.5 ? 1 : -1);
+          if (Math.random() < Math.exp(-(Math.sqrt(p * p + 1) - Math.abs(p)))) return p; }
+      };
+      let x = 0, acc = 0, m2 = 0; const xs = [], N = 4000;
+      for (let n = 0; n < N; n++) {
+        let y = x, p = momentum(); const h0 = U(x) + K(p), e = dt * (0.8 + 0.4 * Math.random());
+        for (let l = 0; l < 5; l++) { p -= 0.5 * e * dU(y); y += e * vel(p); p -= 0.5 * e * dU(y); if (!(Math.abs(y) < 1e6)) break; }
+        const dh = U(y) + K(p) - h0;
+        if (Math.abs(y) < 1e6 && Math.log(1 - Math.random()) < -dh) { x = y; acc++; }
+        xs.push(x); m2 += x * x;
+      }
+      return { xs, rate: acc / N, m2: m2 / N };
+    }
+    function drawHMC() {
+      const dt = val("hm-dt"), r = hmcRun(dt, true), c = hmcRun(dt, false);
+      const { ctx, w, h } = labCanvas("hm-c");
+      const B = 30, L = 2.5, hist = new Array(B).fill(0), bw = 2 * L / B;
+      r.xs.forEach(x => { const i = Math.floor((x + L) / bw); if (i >= 0 && i < B) hist[i] += 1 / (r.xs.length * bw); });
+      const Z = 2.5637, Y = d => h - 14 - d / 0.55 * (h - 24), X = x => (x + L) / (2 * L) * w;
+      hist.forEach((d, i) => { ctx.fillStyle = "rgba(52,211,153,0.45)"; ctx.fillRect(X(-L + i * bw) + 1, Y(d), w / B - 2, h - 14 - Y(d)); });
+      labLine(ctx, [...Array(101)].map((_, i) => { const x = -L + i / 100 * 2 * L; return [X(x), Y(Math.exp(-(x ** 4) / 4) / Z)]; }), "#fbbf24");
+      ctx.fillStyle = "#fbbf24"; ctx.fillText("理論密度", 8, 14);
+      put("hm-o", `相対論的: 受理率 ${(r.rate * 100).toFixed(1)}%, E[x²]=${r.m2.toFixed(3)} ／ ニュートン: 受理率 ${(c.rate * 100).toFixed(1)}%, E[x²]=${c.m2.toFixed(3)} ／ 理論値 0.676`);
+    }
+    function renderLab() { drawWigner(); drawDoppler(); drawHMC(); }
+    function initLab() {
+      put("hm-dt-v", val("hm-dt").toFixed(1));
+      ["tw-1", "tw-2", "tw-a"].forEach(i => document.getElementById(i).addEventListener("input", drawWigner));
+      document.getElementById("db-v").addEventListener("input", drawDoppler);
+      document.getElementById("hm-dt").addEventListener("input", () => { put("hm-dt-v", val("hm-dt").toFixed(1)); drawHMC(); });
+      document.getElementById("hm-run").addEventListener("click", drawHMC);
+      document.getElementById("tab-lab").addEventListener("click", () => switchTab("lab"));
+      window.addEventListener("resize", () => { if (state.activeTab === "lab") renderLab(); });
     }
 
     function initApp() {
@@ -1793,6 +1882,7 @@
       resetPhysSim();
       renderEPLab();
       runLeanFuzzAudit();
+      initLab();
     }
 
     window.onload = initApp;

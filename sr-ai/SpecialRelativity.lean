@@ -5,6 +5,7 @@
 -/
 import Mathlib.Analysis.InnerProductSpace.PiL2
 import Mathlib.Analysis.SpecialFunctions.Sqrt
+import Mathlib.Analysis.Complex.Trigonometric
 
 noncomputable section
 
@@ -185,9 +186,99 @@ theorem twin_paradox {a b : M} (ha : FutureCausal a) (hb : FutureCausal b) :
   rw [Prod.fst_add, Prod.snd_add, norm_add_sq_real]
   nlinarith
 
+/-! ## 発展: ラピディティ -/
+
+/-- 速度合成はラピディティ φ = artanh v の加法 -/
+theorem vadd_tanh (a b : ℝ) : vadd (tanh a) (tanh b) = tanh (a + b) := by
+  have ha := (cosh_pos a).ne'
+  have hb := (cosh_pos b).ne'
+  have hab := (cosh_pos (a + b)).ne'
+  rw [cosh_add] at hab
+  unfold vadd
+  rw [tanh_eq_sinh_div_cosh, tanh_eq_sinh_div_cosh, tanh_eq_sinh_div_cosh,
+    sinh_add, cosh_add]
+  field_simp
+
+/-! ## 発展: 因果律の不変性 -/
+
+/-- ブーストは未来向き因果ベクトルを未来向き因果ベクトルに写す -/
+theorem boost_preserves_causal {v : ℝ} (hv : |v| < 1) {e : ℝ × ℝ}
+    (he : |e.2| ≤ e.1) : |(boost v e).2| ≤ (boost v e).1 := by
+  have hg := (γ_pos hv).le
+  have a := abs_lt.mp hv
+  have b := abs_le.mp he
+  unfold boost
+  dsimp only
+  rw [abs_mul, abs_of_nonneg hg]
+  refine mul_le_mul_of_nonneg_left (abs_le.mpr ⟨?_, ?_⟩) hg
+  · nlinarith [mul_nonneg (sub_nonneg.mpr a.2.le) (show 0 ≤ e.1 + e.2 by linarith [b.1])]
+  · nlinarith [mul_nonneg (show 0 ≤ 1 + v by linarith [a.1]) (sub_nonneg.mpr b.2)]
+
+/-! ## 発展: 4元運動量の共変性 -/
+
+theorem energy_momentum_eq_boost (m v : ℝ) :
+    (energy m v, momentum m v) = boost (-v) (m, 0) := by
+  have hg : γ (-v) = γ v := by simp [γ]
+  unfold energy momentum boost
+  rw [hg]
+  ext <;> dsimp only <;> ring
+
+/-- (E, p) は事象と同じ規則で変換し、速度は相対論的に合成される -/
+theorem energy_momentum_covariant {u v : ℝ} (hu : |u| < 1) (hv : |v| < 1) (m : ℝ) :
+    boost u (energy m v, momentum m v)
+      = (energy m (vadd v (-u)), momentum m (vadd v (-u))) := by
+  have hv' : |-v| < 1 := by rwa [abs_neg]
+  have e : -(vadd v (-u)) = vadd u (-v) := by
+    unfold vadd
+    rw [show 1 + v * -u = 1 + u * -v by ring, ← neg_div]
+    ring
+  rw [energy_momentum_eq_boost, energy_momentum_eq_boost, boost_comp hu hv', e]
+
+/-! ## 発展: 相対論的運動量から得る速度は光速未満 -/
+
+/-- m ≠ 0 なら |p / √(p² + m²)| < 1（相対論的 HMC の速度上限） -/
+theorem velocity_of_momentum_lt_one {m : ℝ} (hm : m ≠ 0) (p : ℝ) :
+    |p / √(p ^ 2 + m ^ 2)| < 1 := by
+  have hm2 : 0 < m ^ 2 := by positivity
+  have hs : 0 < √(p ^ 2 + m ^ 2) := sqrt_pos.mpr (by positivity)
+  rw [abs_div, abs_of_pos hs, div_lt_one hs, lt_sqrt (abs_nonneg p), sq_abs]
+  linarith
+
+/-! ## 発展: 相対論的ドップラー効果 -/
+
+theorem doppler {v : ℝ} (hv : |v| < 1) (ω : ℝ) :
+    (boost v (ω, ω)).1 = √((1 - v) / (1 + v)) * ω := by
+  have a := abs_lt.mp hv
+  have h1 : 0 < 1 - v := by linarith [a.2]
+  have h2 : 0 < 1 + v := by linarith [a.1]
+  have key : γ v * (1 - v) = √((1 - v) / (1 + v)) := by
+    refine (sq_eq_sq₀ (mul_nonneg (γ_pos hv).le h1.le) (sqrt_nonneg _)).mp ?_
+    rw [mul_pow, γ_sq hv, sq_sqrt (div_nonneg h1.le h2.le),
+      show 1 - v ^ 2 = (1 - v) * (1 + v) by ring]
+    field_simp
+  unfold boost
+  dsimp only
+  rw [← key]; ring
+
+/-! ## 発展: 不変質量の超加法性 -/
+
+/-- 2粒子系の不変質量は各静止質量の和以上 -/
+theorem invariant_mass_superadditive {p q : M} {m₁ m₂ : ℝ}
+    (hp : FutureCausal p) (hq : FutureCausal q)
+    (h1 : properTime p = m₁) (h2 : properTime q = m₂) :
+    m₁ + m₂ ≤ properTime (p + q) := by
+  rw [← h1, ← h2]; exact twin_paradox hp hq
+
 end SR
 
 end
 
 #print axioms SR.boost_comp
 #print axioms SR.twin_paradox
+#print axioms SR.vadd_tanh
+#print axioms SR.boost_preserves_causal
+#print axioms SR.energy_momentum_covariant
+#print axioms SR.velocity_of_momentum_lt_one
+#print axioms SR.doppler
+#print axioms SR.invariant_mass_superadditive
+
