@@ -10,6 +10,7 @@
   SPDX-License-Identifier: Apache-2.0
 -/
 import Mathlib.Analysis.InnerProductSpace.PiL2
+import Mathlib.LinearAlgebra.Matrix.Hermitian
 import Mathlib.Analysis.InnerProductSpace.Calculus
 import Mathlib.Analysis.Calculus.MeanValue
 
@@ -109,7 +110,13 @@ theorem prob_nonneg (b : OrthonormalBasis ι ℂ H) (ψ : State H) (i : ι) :
 theorem prob_sum (b : OrthonormalBasis ι ℂ H) (ψ : State H) :
     ∑ i, prob b ψ i = 1 := by
   unfold prob
-  rw [b.sum_sq_norm_inner_right, ψ.norm_eq, one_pow]
+  have h1 : (∑ i, ‖⟪b i, ψ.vec⟫_ℂ‖ ^ 2) = ‖b.repr ψ.vec‖ ^ 2 := by
+    rw [EuclideanSpace.norm_eq,
+      Real.sq_sqrt (Finset.sum_nonneg fun i _ => sq_nonneg _)]
+    apply Finset.sum_congr rfl
+    intro i _
+    rw [OrthonormalBasis.repr_apply_apply]
+  rw [h1, b.repr.norm_map, ψ.norm_eq, one_pow]
 
 /-! ## 時間発展 -/
 
@@ -164,13 +171,13 @@ def σx : Matrix (Fin 2) (Fin 2) ℂ := !![0, 1; 1, 0]
 def σy : Matrix (Fin 2) (Fin 2) ℂ := !![0, -I; I, 0]
 def σz : Matrix (Fin 2) (Fin 2) ℂ := !![1, 0; 0, -1]
 
-theorem σx_hermitian : σx.IsHermitian := by
+theorem σx_hermitian : Matrix.IsHermitian σx := by
   ext i j; fin_cases i <;> fin_cases j <;> simp [σx]
 
-theorem σy_hermitian : σy.IsHermitian := by
+theorem σy_hermitian : Matrix.IsHermitian σy := by
   ext i j; fin_cases i <;> fin_cases j <;> simp [σy]
 
-theorem σz_hermitian : σz.IsHermitian := by
+theorem σz_hermitian : Matrix.IsHermitian σz := by
   ext i j; fin_cases i <;> fin_cases j <;> simp [σz]
 
 theorem σx_sq : σx * σx = 1 := by
