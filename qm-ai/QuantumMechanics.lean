@@ -12,7 +12,7 @@
 import Mathlib.Analysis.InnerProductSpace.PiL2
 import Mathlib.Analysis.InnerProductSpace.Calculus
 import Mathlib.Analysis.Calculus.MeanValue
-import Mathlib.Analysis.InnerProductSpace.TensorProduct
+import Mathlib
 import Mathlib.Analysis.SpecialFunctions.Exponential
 
 noncomputable section
