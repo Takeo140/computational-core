@@ -1,34 +1,41 @@
-# QM-AI Pro: Minimal Quantum Physical AI Package (`ℏ = 1`)
+# QM-AI Pro v2: Minimal Quantum Physical AI Package (`hbar = 1`)
 
-A complete quantum physical-AI package based on the Lean 4 formalization (`QuantumMechanics.lean`, `namespace QM`), focused on **unitary state transitions, Born-rule outputs, and Robertson uncertainty checks**.
+A quantum physical-AI package based on the Lean 4 formalization
+(`QuantumMechanics.lean`, `namespace QM`, 20 theorems), focused on
+**unitary state transitions, Born-rule outputs, and uncertainty checks**.
 
 ## Files
 
-- `QuantumMechanics.lean` — Lean 4 + Mathlib formalization of quantum mechanics (source)
+- `QuantumMechanics.lean` — Lean 4 + Mathlib formalization (20 theorems, no `sorry`)
 - `qm_ai.py` — dependency-free Python 3 quantum physical AI
-  - `evolve_qubit()`: exact unitary time evolution under `H = hx σx + hy σy + hz σz` (norm-preserving)
-  - `born_probs()`: Born-rule measurement probabilities in an orthonormal basis (`Σp = 1`)
-  - `robertson_check()`: verification of the Robertson uncertainty relation `½|⟨[A,B]⟩| ≤ ΔA·ΔB`
-  - `train_born_parameter_shift()`: parameter-shift Born-machine learning toward a target probability
-  - `evolve_unitary_general()`: unitary evolution for general Hermitian systems (e.g. 3-state)
+  - Exact unitary evolution by diagonalization (no renormalization; norm drift measured honestly)
+  - `born_probs()`: Born-rule measurement probabilities (`sum p = 1`)
+  - Parameter-shift Born machine (1-qubit and multi-qubit)
+  - VQE for the transverse-field Ising model, CHSH / entanglement, decoherence
+  - `verify_theorems()`: randomized numerical audit of the theorems
 - `test_qm_ai.py` — automated `unittest` verification tests
-- `qm_ai.html` — interactive quantum-AI web app that opens directly in a browser (Bloch sphere, 100-shot sampling, automatic learning, uncertainty bars)
+- `qm_ai.html` — interactive quantum-AI web app (CHSH, decoherence, VQE panels; loads Tailwind from CDN)
 
 ## Running
 
 ```bash
-# Python quantum-AI demo (target probability p(0) is configurable)
-python3 qm_ai.py --p0 0.85
-
-# Automated tests
+python3 qm_ai.py
 python3 -m unittest test_qm_ai.py -v
 ```
 
-`qm_ai.html` works by opening it in any modern browser (with an internet connection it loads Tailwind CSS from a CDN).
+## Notes
+
+- The previous `evolve_unitary_general` renormalized every step, which made
+  the norm-error benchmark trivially near zero. v2 uses exact diagonalization
+  and measures drift without renormalization (3.77e-14 over 1,000 steps).
+- The numerical audit is randomized checking, not proof. Open-system, VQE,
+  and learning parts are outside the Lean formalization.
 
 ## Scope
 
-A minimal one-qubit kernel whose probabilities cannot break: norm preservation, Born-rule outputs, and uncertainty checks. It is not a claim of large-scale quantum advantage.
+A probability kernel whose outputs cannot break: norm preservation, Born-rule
+outputs, and uncertainty checks, on classical hardware. It is not a claim of
+large-scale quantum advantage or robot-control physical AI.
 
 ## License
 

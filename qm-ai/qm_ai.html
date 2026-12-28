@@ -171,6 +171,7 @@
         </div>
       </section>
     </div>
+<section class="mt-4 grid grid-cols-1 lg:grid-cols-3 gap-4"><div class="bg-slate-900/70 border border-slate-800 rounded-2xl p-4 space-y-3 min-w-0"><div><h2 class="text-sm font-semibold text-white">4. もつれと CHSH</h2><p class="text-[11px] text-slate-400">cosθ|00⟩ + sinθ|11⟩ の相関（QM.tsirelson: |S| ≤ 2√2）</p></div><label class="block text-[11px] text-slate-300"><span class="flex justify-between"><span>θ / π</span><span id="ch-t-v" class="font-mono-tech text-violet-300"></span></span><input id="ch-t" type="range" min="0" max="0.5" step="0.01" value="0.25" class="w-full" /></label><canvas id="ch-c" role="img" aria-label="θ に対する CHSH 値" class="w-full rounded-xl border border-slate-800 bg-slate-950 block" style="height:170px"></canvas><div id="ch-o" class="text-[11px] font-mono-tech text-slate-300 bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 leading-relaxed"></div><button id="ch-run" class="px-3 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold text-xs">4000回の測定で推定</button></div><div class="bg-slate-900/70 border border-slate-800 rounded-2xl p-4 space-y-3 min-w-0"><div><h2 class="text-sm font-semibold text-white">5. デコヒーレンス</h2><p class="text-[11px] text-slate-400">現在の ψ を環境ノイズにさらす（開放系のため純度は保存されません）</p></div><label class="block text-[11px] text-slate-300"><span class="flex justify-between"><span>位相緩和 p / step</span><span id="dc-p-v" class="font-mono-tech text-violet-300"></span></span><input id="dc-p" type="range" min="0" max="0.2" step="0.005" value="0.04" class="w-full" /></label><label class="block text-[11px] text-slate-300"><span class="flex justify-between"><span>振幅減衰 γ / step</span><span id="dc-g-v" class="font-mono-tech text-violet-300"></span></span><input id="dc-g" type="range" min="0" max="0.2" step="0.005" value="0.03" class="w-full" /></label><canvas id="dc-c" role="img" aria-label="純度とコヒーレンスの減衰" class="w-full rounded-xl border border-slate-800 bg-slate-950 block" style="height:170px"></canvas><div id="dc-o" class="text-[11px] font-mono-tech text-slate-300 bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 leading-relaxed"></div></div><div class="bg-slate-900/70 border border-slate-800 rounded-2xl p-4 space-y-3 min-w-0"><div><h2 class="text-sm font-semibold text-white">6. VQE（2量子ビット横磁場イジング）</h2><p class="text-[11px] text-slate-400">H = −Z₁Z₂ − h(X₁+X₂)、parameter-shift + Adam で基底エネルギーを探索</p></div><label class="block text-[11px] text-slate-300"><span class="flex justify-between"><span>横磁場 h</span><span id="vq-h-v" class="font-mono-tech text-violet-300"></span></span><input id="vq-h" type="range" min="0" max="2" step="0.05" value="1" class="w-full" /></label><canvas id="vq-c" role="img" aria-label="VQE の収束" class="w-full rounded-xl border border-slate-800 bg-slate-950 block" style="height:170px"></canvas><div id="vq-o" class="text-[11px] font-mono-tech text-slate-300 bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 leading-relaxed"></div><button id="vq-run" class="px-3 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold text-xs">最適化を実行</button></div></section>
   </main>
 
   <script>
@@ -445,6 +446,7 @@
       }).join("");
       const badge = document.getElementById("rob-all-badge");
       badge.textContent = allPass ? "ALL PASS" : "CHECK";
+      drawDecoherence();
     }
 
     // =========================================================
@@ -506,6 +508,106 @@
       renderAll();
     }
 
+
+    function labCanvas(id) {
+      const c = document.getElementById(id), r = c.getBoundingClientRect(), d = Math.min(window.devicePixelRatio || 1, 2);
+      c.width = Math.max(1, r.width * d); c.height = Math.max(1, r.height * d);
+      const ctx = c.getContext("2d"); ctx.setTransform(d, 0, 0, d, 0, 0); ctx.clearRect(0, 0, r.width, r.height);
+      ctx.font = "10px JetBrains Mono, monospace";
+      return { ctx, w: r.width, h: r.height };
+    }
+    function labLine(ctx, pts, color, width = 2, dash = []) {
+      ctx.save(); ctx.strokeStyle = color; ctx.lineWidth = width; ctx.setLineDash(dash); ctx.beginPath();
+      pts.forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])); ctx.stroke(); ctx.restore();
+    }
+    const val = id => parseFloat(document.getElementById(id).value);
+    const put = (id, t) => { document.getElementById(id).textContent = t; };
+
+    function drawCHSH() {
+      const t = val("ch-t") * Math.PI; put("ch-t-v", val("ch-t").toFixed(2));
+      const { ctx, w, h } = labCanvas("ch-c");
+      const X = x => 30 + x / (Math.PI / 2) * (w - 40), Y = s => h - 18 - (s / 3) * (h - 30);
+      [[2, "古典 2", "#fb7185"], [2 * Math.SQRT2, "2√2", "#22d3ee"]].forEach(([s, l, c]) => {
+        labLine(ctx, [[X(0), Y(s)], [X(Math.PI / 2), Y(s)]], c, 1, [4, 4]); ctx.fillStyle = c; ctx.fillText(l, X(0), Y(s) - 3); });
+      const fixed = a => Math.SQRT2 * (1 + Math.sin(2 * a)), best = a => 2 * Math.sqrt(1 + Math.sin(2 * a) ** 2);
+      const xs = [...Array(81)].map((_, i) => i / 80 * Math.PI / 2);
+      labLine(ctx, xs.map(a => [X(a), Y(fixed(a))]), "#64748b", 1.5);
+      labLine(ctx, xs.map(a => [X(a), Y(best(a))]), "#a78bfa", 2.5);
+      ctx.fillStyle = "#fbbf24"; ctx.beginPath(); ctx.arc(X(t), Y(best(t)), 4, 0, 7); ctx.fill();
+      put("ch-o", `最適角 S=${best(t).toFixed(4)} ／ 固定角(Bell用) S=${fixed(t).toFixed(4)}`);
+    }
+    function sampleCHSH() {
+      const t = val("ch-t") * Math.PI, mu = Math.atan(Math.sin(2 * t));
+      // E(a,b) = cos a cos b + sin2θ sin a sin b,  A∈{0,π/2}, B=±mu
+      const E = (a, b) => Math.cos(a) * Math.cos(b) + Math.sin(2 * t) * Math.sin(a) * Math.sin(b);
+      let S = 0;
+      [[0, mu, 1], [0, -mu, 1], [Math.PI / 2, mu, 1], [Math.PI / 2, -mu, -1]].forEach(([a, b, sg]) => {
+        const p = (1 + E(a, b)) / 2; let sum = 0;
+        for (let i = 0; i < 1000; i++) sum += Math.random() < p ? 1 : -1;
+        S += sg * sum / 1000;
+      });
+      document.getElementById("ch-o").textContent += ` ／ 標本推定 S≈${S.toFixed(3)}（統計誤差あり）`;
+    }
+    function drawDecoherence() {
+      const p = val("dc-p"), g = val("dc-g"); put("dc-p-v", p.toFixed(3)); put("dc-g-v", g.toFixed(3));
+      let [x, y, z] = bloch(state.psi);
+      const pur = [], coh = [], N = 60;
+      for (let i = 0; i <= N; i++) {
+        pur.push((1 + x * x + y * y + z * z) / 2); coh.push(Math.hypot(x, y) / 2);
+        const f = (1 - 2 * p) * Math.sqrt(1 - g); x *= f; y *= f; z = (1 - g) * z + g;
+      }
+      const { ctx, w, h } = labCanvas("dc-c");
+      const P = arr => arr.map((v, i) => [24 + i / N * (w - 34), h - 16 - v * (h - 30)]);
+      labLine(ctx, P(pur), "#34d399"); labLine(ctx, P(coh), "#22d3ee");
+      ctx.fillStyle = "#34d399"; ctx.fillText("純度 tr ρ²", w - 80, 14); ctx.fillStyle = "#22d3ee"; ctx.fillText("|ρ01|", w - 80, 27);
+      ctx.fillStyle = "#64748b"; ctx.fillText("1", 8, 18); ctx.fillText("0", 8, h - 14);
+      put("dc-o", `${N}ステップ後: 純度 ${pur[N].toFixed(4)}, |ρ01| ${coh[N].toFixed(4)}`);
+    }
+    function vqeState(p) {
+      const ry = (v, t, q) => { const c = Math.cos(t / 2), s = Math.sin(t / 2), bit = q ? 1 : 2, o = v.slice();
+        for (let i = 0; i < 4; i++) if (!(i & bit)) { o[i] = c * v[i] - s * v[i | bit]; o[i | bit] = s * v[i] + c * v[i | bit]; } return o; };
+      let v = ry(ry([1, 0, 0, 0], p[0], 0), p[1], 1);
+      v = [v[0], v[1], v[3], v[2]];
+      return ry(ry(v, p[2], 0), p[3], 1);
+    }
+    function vqeEnergy(p, hf) {
+      const v = vqeState(p), Z = [1, -1, -1, 1]; let e = 0;
+      for (let i = 0; i < 4; i++) e += -Z[i] * v[i] * v[i] - hf * v[i] * (v[i ^ 1] + v[i ^ 2]);
+      return e;
+    }
+    function runVQE() {
+      const hf = val("vq-h"), exact = -Math.sqrt(1 + 4 * hf * hf);
+      let best = null;
+      for (let trial = 0; trial < 3; trial++) {
+        const p = [...Array(4)].map(() => Math.random() * 2 - 1), m = [0, 0, 0, 0], s = [0, 0, 0, 0], hist = [];
+        for (let t = 1; t <= 150; t++) {
+          const g = p.map((_, i) => { const a = p.slice(), b = p.slice(); a[i] += Math.PI / 2; b[i] -= Math.PI / 2; return (vqeEnergy(a, hf) - vqeEnergy(b, hf)) / 2; });
+          hist.push(vqeEnergy(p, hf));
+          for (let i = 0; i < 4; i++) { m[i] = 0.9 * m[i] + 0.1 * g[i]; s[i] = 0.99 * s[i] + 0.01 * g[i] * g[i];
+            p[i] -= 0.08 * (m[i] / (1 - 0.9 ** t)) / (Math.sqrt(s[i] / (1 - 0.99 ** t)) + 1e-8); }
+        }
+        hist.push(vqeEnergy(p, hf));
+        if (!best || hist[hist.length - 1] < best[best.length - 1]) best = hist;
+      }
+      const { ctx, w, h } = labCanvas("vq-c");
+      const lo = exact - 0.1, hi = Math.max(...best) + 0.1;
+      const Y = e => 12 + (hi - e) / (hi - lo) * (h - 26);
+      labLine(ctx, [[20, Y(exact)], [w - 8, Y(exact)]], "#22d3ee", 1, [4, 4]);
+      labLine(ctx, best.map((e, i) => [20 + i / (best.length - 1) * (w - 28), Y(e)]), "#a78bfa", 2.5);
+      const e = best[best.length - 1];
+      put("vq-o", `E=${e.toFixed(6)} ／ 厳密値 ${exact.toFixed(6)} ／ 差 ${(e - exact).toExponential(2)}`);
+    }
+    function initLab() {
+      put("vq-h-v", val("vq-h").toFixed(2));
+      document.getElementById("ch-t").addEventListener("input", drawCHSH);
+      document.getElementById("ch-run").addEventListener("click", () => { drawCHSH(); sampleCHSH(); });
+      ["dc-p", "dc-g"].forEach(i => document.getElementById(i).addEventListener("input", drawDecoherence));
+      document.getElementById("vq-h").addEventListener("input", () => { put("vq-h-v", val("vq-h").toFixed(2)); runVQE(); });
+      document.getElementById("vq-run").addEventListener("click", runVQE);
+      window.addEventListener("resize", () => { drawCHSH(); drawDecoherence(); runVQE(); });
+      drawCHSH(); drawDecoherence(); runVQE();
+    }
+
     window.onload = () => {
       state.trail = [bloch(state.psi)];
       ["hx-slider", "hy-slider", "hz-slider"].forEach(id => {
@@ -553,6 +655,7 @@
       window.addEventListener("resize", renderBloch);
 
       renderAll();
+      initLab();
     };
   </script>
 </body>

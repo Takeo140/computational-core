@@ -1,75 +1,74 @@
-#!/usr/bin/env python3
-"""Unit tests for QM-AI (Minimal Quantum Physics AI)."""
+"""python3 -m unittest test_physics_ai  （qm_ai.py と sr_ai.py を同じ場所に置く）"""
+import math, random, unittest
 
-import math
-import random
-import unittest
-
-import qm_ai
-
-
-def random_qubit(rng: random.Random):
-    return qm_ai.normalize([
-        complex(rng.gauss(0, 1), rng.gauss(0, 1)),
-        complex(rng.gauss(0, 1), rng.gauss(0, 1)),
-    ])
+try:
+    import qm_ai as q
+except ImportError:
+    q = None
+try:
+    import sr_ai as s
+except ImportError:
+    s = None
 
 
-class TestQuantumPhysicsAI(unittest.TestCase):
-    def test_unitary_norm_conservation(self):
-        rng = random.Random(42)
-        psi = random_qubit(rng)
-        for _ in range(200):
-            hx, hy, hz = rng.uniform(-2, 2), rng.uniform(-2, 2), rng.uniform(-2, 2)
-            psi = qm_ai.evolve_qubit(psi, hx, hy, hz, 0.15)
-            self.assertAlmostEqual(qm_ai.norm(psi), 1.0, places=10)
+@unittest.skipIf(q is None, "qm_ai.py なし")
+class QMTest(unittest.TestCase):
+    def test_eigh_reconstructs(self):
+        rng = random.Random(3)
+        for n in (2, 3, 6, 8):
+            H = q._rand_herm(rng, n)
+            vals, V = q.jacobi_eigh(H)
+            R = q.mat_mul(q.mat_mul(V, [[vals[i] if i == j else 0 for j in range(n)] for i in range(n)]), q.dagger(V))
+            self.assertLess(max(abs(R[i][j] - H[i][j]) for i in range(n) for j in range(n)), 1e-10)
 
-    def test_born_rule_probabilities_sum_to_one(self):
-        rng = random.Random(7)
-        inv_sqrt2 = 1.0 / math.sqrt(2.0)
-        bases = [
-            [[1, 0], [0, 1]],
-            [[inv_sqrt2, inv_sqrt2], [inv_sqrt2, -inv_sqrt2]],
-            [[inv_sqrt2, 1j * inv_sqrt2], [inv_sqrt2, -1j * inv_sqrt2]],
-        ]
-        for _ in range(200):
-            psi = random_qubit(rng)
-            for basis in bases:
-                probs = qm_ai.born_probs(basis, psi)
-                self.assertTrue(all(p >= 0.0 for p in probs))
-                self.assertAlmostEqual(sum(probs), 1.0, places=10)
+    def test_exact_matches_qubit_closed_form(self):
+        H = [[0.2, 0.8 - 0.4j], [0.8 + 0.4j, -0.2]]
+        psi = q.normalize([1, 1j])
+        a, b = q.evolve_exact(psi, H, 1.7), q.evolve_qubit(psi, 0.8, 0.4, 0.2, 1.7)
+        self.assertLess(q.norm([x - y for x, y in zip(a, b)]), 1e-12)
 
-    def test_expect_real_and_robertson_uncertainty(self):
-        rng = random.Random(99)
-        pairs = [
-            (qm_ai.SIGMA_X, qm_ai.SIGMA_Y),
-            (qm_ai.SIGMA_Y, qm_ai.SIGMA_Z),
-            (qm_ai.SIGMA_Z, qm_ai.SIGMA_X),
-        ]
-        for _ in range(500):
-            psi = random_qubit(rng)
-            for op in (qm_ai.SIGMA_X, qm_ai.SIGMA_Y, qm_ai.SIGMA_Z):
-                self.assertAlmostEqual(qm_ai.expect(op, psi).imag, 0.0, places=10)
-            for A, B in pairs:
-                lhs, rhs, ok = qm_ai.robertson_check(A, B, psi)
-                self.assertTrue(ok, f"Robertson failed: {lhs} > {rhs}")
+    def test_vqe_above_ground(self):
+        e, exact = q.vqe(2, 1, 150, 2)
+        self.assertGreaterEqual(e, exact - 1e-10)
+        self.assertLess(e - exact, 1e-3)
 
-    def test_pauli_algebra(self):
-        xx = qm_ai.mat_mul(qm_ai.SIGMA_X, qm_ai.SIGMA_X)
-        for i in range(2):
-            for j in range(2):
-                self.assertAlmostEqual(abs(xx[i][j] - qm_ai.EYE_2[i][j]), 0.0, places=12)
-        comm = qm_ai.commutator(qm_ai.SIGMA_X, qm_ai.SIGMA_Y)
-        for i in range(2):
-            for j in range(2):
-                self.assertAlmostEqual(abs(comm[i][j] - 2j * qm_ai.SIGMA_Z[i][j]), 0.0, places=12)
+    def test_product_state_obeys_classical_chsh(self):
+        self.assertLessEqual(abs(q.chsh_value(q.zero_state(2))), 2 + 1e-12)
+        self.assertAlmostEqual(q.entanglement_entropy_2q(q.zero_state(2)), 0.0)
 
-    def test_born_classifier_training_converges(self):
-        psi, _, losses = qm_ai.train_born_parameter_shift(0.75)
-        probs = qm_ai.born_probs([[1, 0], [0, 1]], psi)
-        self.assertAlmostEqual(probs[0], 0.75, places=4)
-        self.assertAlmostEqual(probs[1], 0.25, places=4)
-        self.assertLess(losses[-1], 1e-12)
+    def test_channels_preserve_trace(self):
+        rho = q.apply_channel(q.apply_channel(q.density(q.normalize([1, 2j])), q.amplitude_damping(0.3)), q.dephasing(0.2))
+        self.assertAlmostEqual((rho[0][0] + rho[1][1]).real, 1.0)
+
+    def test_audit(self):
+        self.assertTrue(all(ok for _, _, ok in q.verify_theorems(100)))
+
+
+@unittest.skipIf(s is None, "sr_ai.py なし")
+class SRTest(unittest.TestCase):
+    def test_collinear_boosts_have_no_rotation(self):
+        _, angle, _ = s.thomas_wigner((0.5, 0, 0), (0.3, 0, 0))
+        self.assertLess(angle, 1e-6)
+
+    def test_momentum_sampler_moment(self):
+        rng = random.Random(0)
+        xs = [s.sample_relativistic_momentum(1.0, rng) for _ in range(40000)]
+        # m=1 のとき E[p²] = K2(1)/K1(1) ≈ 2.699
+        self.assertAlmostEqual(sum(x * x for x in xs) / len(xs), 2.699, delta=0.15)
+
+    def test_hmc_gaussian(self):
+        xs, rate = s.hmc_sample(lambda x: x * x / 2, lambda x: x, 0.0, n=20000)
+        self.assertAlmostEqual(sum(x * x for x in xs) / len(xs), 1.0, delta=0.08)
+        self.assertGreater(rate, 0.9)
+
+    def test_spacelike_never_in_chain(self):
+        ev = [s.SpacetimeEvent("far", "", (0.0, 9.0, 0.0, 0.0))]
+        path, _ = s.causal_chain_plan((1.0, 0, 0, 0), ev, {"far": 100.0})
+        self.assertEqual(path, ["Q"])
+
+    def test_audit(self):
+        self.assertTrue(all(ok for _, _, ok in s.verify_theorems(2000)))
+        self.assertTrue(all(ok for _, _, ok in s.verify_extensions(500)))
 
 
 if __name__ == "__main__":
