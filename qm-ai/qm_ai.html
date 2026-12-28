@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>QM-AI | 最小構成 量子物理AI</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap');
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Hiragino Kaku Gothic ProN', 'Yu Gothic', sans-serif;
+      background-color: #020617;
+      color: #e2e8f0;
+    }
+    .font-mono-tech {
+      font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      background: #1e293b;
+      height: 6px;
+      border-radius: 9999px;
+      outline: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 15px;
+      height: 15px;
+      border-radius: 9999px;
+      background: #a78bfa;
+      cursor: pointer;
+      border: 2px solid #0f172a;
+    }
+    input[type="range"]::-moz-range-thumb {
+      width: 15px;
+      height: 15px;
+      border-radius: 9999px;
+      background: #a78bfa;
+      cursor: pointer;
+      border: 2px solid #0f172a;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-violet-500/30">
+  <header class="border-b border-slate-800/80 bg-slate-950/90 backdrop-blur sticky top-0 z-20">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-2">
+      <div>
+        <h1 class="text-base sm:text-lg font-bold text-white tracking-tight">QM-AI <span class="font-mono-tech text-xs font-medium text-violet-400 ml-1">ℏ = 1</span></h1>
+        <p class="text-[11px] text-slate-400">Lean 4 <span class="font-mono-tech text-slate-300">namespace QM</span> 準拠：ユニタリ発展・ボルン則・ロバートソン不確定性</p>
+      </div>
+      <div class="flex items-center gap-2 text-[11px] font-mono-tech">
+        <span class="px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-800 text-emerald-300">‖ψ‖ = <span id="hdr-norm">1.000000</span></span>
+        <span class="px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-800 text-violet-300">[σx,σy]=2iσz</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 py-4">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+      <!-- Left: Bloch Sphere & Unitary Evolution -->
+      <section class="lg:col-span-6 bg-slate-900/70 border border-slate-800 rounded-2xl p-4 flex flex-col gap-3">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <h2 class="text-sm font-semibold text-white">1. ユニタリ状態遷移（ブロッホ球）</h2>
+            <p class="text-[11px] text-slate-400">H = hₓσₓ + hᵧσᵧ + h₂σ₂ により ‖ψ(t)‖ = 1 を保ったまま回転します。</p>
+          </div>
+          <span id="bloch-coord" class="text-[10px] font-mono-tech text-slate-400 shrink-0">(0.00, 0.00, 1.00)</span>
+        </div>
+
+        <div class="relative w-full h-[300px] sm:h-[330px] rounded-xl border border-slate-800 bg-slate-950 overflow-hidden">
+          <canvas id="bloch-canvas" class="w-full h-full block"></canvas>
+          <div id="state-readout" class="absolute bottom-2.5 left-2.5 right-2.5 bg-slate-950/85 border border-slate-800 rounded-lg px-2.5 py-1.5 text-[10px] font-mono-tech text-slate-300 truncate">
+            ψ = (+1.000+0.000i, +0.000+0.000i)
+          </div>
+        </div>
+
+        <!-- Hamiltonian Sliders -->
+        <div class="grid grid-cols-3 gap-3 bg-slate-950/70 border border-slate-800 rounded-xl p-3">
+          <div class="space-y-1">
+            <div class="flex justify-between text-[11px]"><span class="text-slate-300">hₓ</span><span class="font-mono-tech text-rose-300" id="hx-val">0.80</span></div>
+            <input id="hx-slider" type="range" min="-2" max="2" step="0.1" value="0.8" class="w-full" />
+          </div>
+          <div class="space-y-1">
+            <div class="flex justify-between text-[11px]"><span class="text-slate-300">hᵧ</span><span class="font-mono-tech text-emerald-300" id="hy-val">0.40</span></div>
+            <input id="hy-slider" type="range" min="-2" max="2" step="0.1" value="0.4" class="w-full" />
+          </div>
+          <div class="space-y-1">
+            <div class="flex justify-between text-[11px]"><span class="text-slate-300">h₂</span><span class="font-mono-tech text-cyan-300" id="hz-val">0.20</span></div>
+            <input id="hz-slider" type="range" min="-2" max="2" step="0.1" value="0.2" class="w-full" />
+          </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="btn-play" class="px-3.5 py-1.5 rounded-lg bg-violet-500 hover:bg-violet-400 text-slate-950 font-semibold text-xs transition">
+            回転再生
+          </button>
+          <button id="btn-step" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs transition">
+            1ステップ
+          </button>
+          <button id="btn-reset" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs transition">
+            |0⟩ に戻す
+          </button>
+        </div>
+
+        <!-- Minimal Born Classifier Training -->
+        <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-3 space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="text-xs font-medium text-white">最小 Born Machine 学習（目標確率 p(0)）</span>
+            <span class="font-mono-tech text-xs text-violet-300" id="target-p0-val">0.80</span>
+          </div>
+          <div class="flex items-center gap-3">
+            <input id="target-p0" type="range" min="0.05" max="0.95" step="0.05" value="0.80" class="flex-1" />
+            <button id="btn-train" class="px-3 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold text-xs transition shrink-0">
+              自動学習
+            </button>
+          </div>
+          <p id="train-msg" class="text-[10px] font-mono-tech text-slate-400">現在の ψ を目標 p(0) に合わせるユニタリ回転角を勾配降下で探索します。</p>
+        </div>
+      </section>
+
+      <!-- Right: Born Rule & Robertson Uncertainty -->
+      <section class="lg:col-span-6 flex flex-col gap-4">
+        <!-- Born Rule Measurement -->
+        <div class="bg-slate-900/70 border border-slate-800 rounded-2xl p-4 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="text-sm font-semibold text-white">2. ボルン則出力（QM.prob / QM.prob_sum）</h2>
+              <p class="text-[11px] text-slate-400">正規直交基底での測定確率 p(i) = |⟨bᵢ, ψ⟩|²（常に Σp = 1）</p>
+            </div>
+            <div class="flex items-center gap-1">
+              <button data-basis="Z" class="basis-btn px-2.5 py-1 rounded-md text-[11px] font-medium bg-violet-500/20 text-violet-300 border border-violet-500/40 transition">Z基底</button>
+              <button data-basis="X" class="basis-btn px-2.5 py-1 rounded-md text-[11px] font-medium bg-slate-800 text-slate-300 border border-slate-700 transition">X基底</button>
+              <button data-basis="Y" class="basis-btn px-2.5 py-1 rounded-md text-[11px] font-medium bg-slate-800 text-slate-300 border border-slate-700 transition">Y基底</button>
+            </div>
+          </div>
+
+          <div id="prob-bars" class="space-y-2.5"></div>
+
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-800">
+            <span class="text-[11px] font-mono-tech text-emerald-400">Σp = <span id="prob-sum">1.000000</span></span>
+            <div class="flex items-center gap-2">
+              <button id="btn-measure-1" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] text-slate-200 transition">1回測定</button>
+              <button id="btn-measure-100" class="px-2.5 py-1 rounded-lg bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-500/40 text-[11px] text-cyan-200 transition">100回サンプリング</button>
+              <button id="btn-measure-clear" class="px-2 py-1 rounded-lg text-[11px] text-slate-400 hover:text-slate-200 transition">クリア</button>
+            </div>
+          </div>
+          <div id="shot-summary" class="text-[11px] font-mono-tech text-slate-400 bg-slate-950 border border-slate-800 rounded-lg px-3 py-2">
+            測定履歴: まだサンプリングしていません
+          </div>
+        </div>
+
+        <!-- Robertson Uncertainty Audit -->
+        <div class="bg-slate-900/70 border border-slate-800 rounded-2xl p-4 space-y-3 flex-1">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <h2 class="text-sm font-semibold text-white">3. ロバートソン不確定性チェック（QM.robertson）</h2>
+              <p class="text-[11px] text-slate-400">½ |⟨[A, B]⟩| ≤ ΔA · ΔB が常に成立しているかリアルタイム監査</p>
+            </div>
+            <span id="rob-all-badge" class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">ALL PASS</span>
+          </div>
+
+          <div id="robertson-list" class="space-y-2.5"></div>
+
+          <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 text-[11px] leading-relaxed text-slate-400">
+            <span class="text-slate-200 font-medium">物理的な意味:</span>
+            ブロッホ球のどの状態でも、非可換な2つの観測量（例: σₓ と σᵧ）を同時に確定（ΔA = ΔB = 0）させることはできません。下限バー（紫）は常に実測バー（緑）以下になります。
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    // =========================================================
+    // Complex helper (minimal)
+    // =========================================================
+    const C = {
+      add: (a, b) => [a[0] + b[0], a[1] + b[1]],
+      sub: (a, b) => [a[0] - b[0], a[1] - b[1]],
+      mul: (a, b) => [a[0] * b[0] - a[1] * b[1], a[0] * b[1] + a[1] * b[0]],
+      conj: a => [a[0], -a[1]],
+      abs2: a => a[0] * a[0] + a[1] * a[1],
+      abs: a => Math.sqrt(a[0] * a[0] + a[1] * a[1]),
+      fmt: a => `${a[0] >= 0 ? '+' : ''}${a[0].toFixed(3)}${a[1] >= 0 ? '+' : ''}${a[1].toFixed(3)}i`
+    };
+
+    const INV_SQRT2 = 1 / Math.SQRT2;
+    const SIGMA = {
+      X: [[[0, 0], [1, 0]], [[1, 0], [0, 0]]],
+      Y: [[[0, 0], [0, -1]], [[0, 1], [0, 0]]],
+      Z: [[[1, 0], [0, 0]], [[0, 0], [-1, 0]]]
+    };
+
+    const BASES = {
+      Z: { labels: ["|0⟩", "|1⟩"], vecs: [[[1, 0], [0, 0]], [[0, 0], [1, 0]]] },
+      X: { labels: ["|+⟩", "|-⟩"], vecs: [[[INV_SQRT2, 0], [INV_SQRT2, 0]], [[INV_SQRT2, 0], [-INV_SQRT2, 0]]] },
+      Y: { labels: ["|+i⟩", "|-i⟩"], vecs: [[[INV_SQRT2, 0], [0, INV_SQRT2]], [[INV_SQRT2, 0], [0, -INV_SQRT2]]] }
+    };
+
+    function inner(u, v) {
+      return C.add(C.mul(C.conj(u[0]), v[0]), C.mul(C.conj(u[1]), v[1]));
+    }
+    function norm(u) {
+      return Math.sqrt(C.abs2(u[0]) + C.abs2(u[1]));
+    }
+    function matVec(M, v) {
+      return [
+        C.add(C.mul(M[0][0], v[0]), C.mul(M[0][1], v[1])),
+        C.add(C.mul(M[1][0], v[0]), C.mul(M[1][1], v[1]))
+      ];
+    }
+    function matMul(A, B) {
+      const out = [[[0, 0], [0, 0]], [[0, 0], [0, 0]]];
+      for (let i = 0; i < 2; i++) {
+        for (let j = 0; j < 2; j++) {
+          out[i][j] = C.add(C.mul(A[i][0], B[0][j]), C.mul(A[i][1], B[1][j]));
+        }
+      }
+      return out;
+    }
+    function commutator(A, B) {
+      const AB = matMul(A, B);
+      const BA = matMul(B, A);
+      return [
+        [C.sub(AB[0][0], BA[0][0]), C.sub(AB[0][1], BA[0][1])],
+        [C.sub(AB[1][0], BA[1][0]), C.sub(AB[1][1], BA[1][1])]
+      ];
+    }
+    function expect(A, psi) {
+      return inner(psi, matVec(A, psi));
+    }
+    function stdDev(A, psi) {
+      const e = expect(A, psi);
+      const av = matVec(A, psi);
+      const dev = [C.sub(av[0], C.mul(e, psi[0])), C.sub(av[1], C.mul(e, psi[1]))];
+      return norm(dev);
+    }
+    function bloch(psi) {
+      return [expect(SIGMA.X, psi)[0], expect(SIGMA.Y, psi)[0], expect(SIGMA.Z, psi)[0]];
+    }
+    function evolveQubit(psi, hx, hy, hz, dt) {
+      const omega = Math.sqrt(hx * hx + hy * hy + hz * hz);
+      if (omega < 1e-12) return [psi[0].slice(), psi[1].slice()];
+      const c = Math.cos(omega * dt);
+      const k = -Math.sin(omega * dt) / omega;
+      const s = [0, k]; // -i sin(ωdt)/ω
+      const u00 = C.add([c, 0], C.mul(s, [hz, 0]));
+      const u01 = C.mul(s, [hx, -hy]);
+      const u10 = C.mul(s, [hx, hy]);
+      const u11 = C.add([c, 0], C.mul(s, [-hz, 0]));
+      return [
+        C.add(C.mul(u00, psi[0]), C.mul(u01, psi[1])),
+        C.add(C.mul(u10, psi[0]), C.mul(u11, psi[1]))
+      ];
+    }
+
+    // =========================================================
+    // State
+    // =========================================================
+    const state = {
+      psi: [[1, 0], [0, 0]],
+      basis: "Z",
+      playing: false,
+      timer: null,
+      trail: [],
+      shots: [0, 0]
+    };
+
+    function getH() {
+      return [
+        parseFloat(document.getElementById("hx-slider").value),
+        parseFloat(document.getElementById("hy-slider").value),
+        parseFloat(document.getElementById("hz-slider").value)
+      ];
+    }
+
+    // =========================================================
+    // Render Bloch Sphere
+    // =========================================================
+    function project3D(x, y, z, cx, cy, r) {
+      // Isometric-like tilt looking slightly from (+x, +y, +z)
+      const yaw = 0.65;
+      const pitch = 0.35;
+      const x1 = x * Math.cos(yaw) - y * Math.sin(yaw);
+      const y1 = x * Math.sin(yaw) + y * Math.cos(yaw);
+      const z1 = z;
+      const py = y1 * Math.cos(pitch) - z1 * Math.sin(pitch);
+      const pz = y1 * Math.sin(pitch) + z1 * Math.cos(pitch);
+      return [cx + x1 * r, cy - pz * r, py];
+    }
+
+    function renderBloch() {
+      const canvas = document.getElementById("bloch-canvas");
+      const rect = canvas.parentElement.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.max(1, Math.floor(rect.width * dpr));
+      canvas.height = Math.max(1, Math.floor(rect.height * dpr));
+      const ctx = canvas.getContext("2d");
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      const w = rect.width, h = rect.height;
+      const cx = w / 2, cy = h / 2 - 10;
+      const r = Math.min(w, h) * 0.36;
+
+      ctx.clearRect(0, 0, w, h);
+
+      // Sphere outer circle
+      ctx.strokeStyle = "rgba(148, 163, 184, 0.35)";
+      ctx.lineWidth = 1.25;
+      ctx.beginPath();
+      ctx.arc(cx, cy, r, 0, Math.PI * 2);
+      ctx.stroke();
+
+      // Equator & meridian
+      const drawCircle = (fn, color) => {
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        for (let i = 0; i <= 72; i++) {
+          const a = (i / 72) * Math.PI * 2;
+          const [x, y, z] = fn(a);
+          const [px, py] = project3D(x, y, z, cx, cy, r);
+          if (i === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+      };
+      drawCircle(a => [Math.cos(a), Math.sin(a), 0], "rgba(148, 163, 184, 0.22)");
+      drawCircle(a => [Math.cos(a), 0, Math.sin(a)], "rgba(148, 163, 184, 0.14)");
+
+      // Axes
+      const drawAxis = (p, label, color) => {
+        const [x1, y1] = project3D(-p[0], -p[1], -p[2], cx, cy, r);
+        const [x2, y2] = project3D(p[0], p[1], p[2], cx, cy, r);
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 1.2;
+        ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+        const [lx, ly] = project3D(p[0] * 1.16, p[1] * 1.16, p[2] * 1.16, cx, cy, r);
+        ctx.fillStyle = color;
+        ctx.font = "11px JetBrains Mono, monospace";
+        ctx.fillText(label, lx - 8, ly + 4);
+      };
+      drawAxis([1, 0, 0], "X", "rgba(251, 113, 133, 0.7)");
+      drawAxis([0, 1, 0], "Y", "rgba(52, 211, 153, 0.7)");
+      drawAxis([0, 0, 1], "|0⟩", "rgba(34, 211, 238, 0.85)");
+
+      // Trail
+      if (state.trail.length > 1) {
+        ctx.strokeStyle = "rgba(167, 139, 250, 0.55)";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        state.trail.forEach((pt, idx) => {
+          const [px, py] = project3D(pt[0], pt[1], pt[2], cx, cy, r);
+          if (idx === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        });
+        ctx.stroke();
+      }
+
+      // State vector
+      const [bx, by, bz] = bloch(state.psi);
+      const [px, py] = project3D(bx, by, bz, cx, cy, r);
+      ctx.strokeStyle = "#a78bfa";
+      ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(px, py); ctx.stroke();
+
+      ctx.fillStyle = "rgba(167, 139, 250, 0.28)";
+      ctx.beginPath(); ctx.arc(px, py, 11, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#c4b5fd";
+      ctx.beginPath(); ctx.arc(px, py, 5.5, 0, Math.PI * 2); ctx.fill();
+
+      document.getElementById("bloch-coord").textContent = `(${bx.toFixed(2)}, ${by.toFixed(2)}, ${bz.toFixed(2)})`;
+      document.getElementById("state-readout").textContent = `ψ = (${C.fmt(state.psi[0])}, ${C.fmt(state.psi[1])})`;
+      document.getElementById("hdr-norm").textContent = norm(state.psi).toFixed(6);
+    }
+
+    // =========================================================
+    // Render Born Rule & Robertson Audit
+    // =========================================================
+    function renderAll() {
+      const [hx, hy, hz] = getH();
+      document.getElementById("hx-val").textContent = hx.toFixed(2);
+      document.getElementById("hy-val").textContent = hy.toFixed(2);
+      document.getElementById("hz-val").textContent = hz.toFixed(2);
+
+      renderBloch();
+
+      // Born probabilities
+      const basisObj = BASES[state.basis];
+      const probs = basisObj.vecs.map(b => C.abs2(inner(b, state.psi)));
+      const pSum = probs[0] + probs[1];
+      document.getElementById("prob-sum").textContent = pSum.toFixed(6);
+      document.getElementById("prob-bars").innerHTML = probs.map((p, i) => `
+        <div class="space-y-1">
+          <div class="flex justify-between text-xs font-mono-tech">
+            <span class="text-slate-200">基底 ${basisObj.labels[i]}</span>
+            <span class="text-cyan-300 font-semibold">${(p * 100).toFixed(2)}%</span>
+          </div>
+          <div class="h-3 bg-slate-950 rounded-full overflow-hidden border border-slate-800">
+            <div class="h-full bg-gradient-to-r from-violet-500 to-cyan-400 rounded-full transition-all duration-100" style="width:${(p * 100).toFixed(2)}%"></div>
+          </div>
+        </div>
+      `).join("");
+
+      // Shot summary
+      const totalShots = state.shots[0] + state.shots[1];
+      if (totalShots > 0) {
+        document.getElementById("shot-summary").textContent =
+          `測定履歴 (N=${totalShots}): ${basisObj.labels[0]}=${state.shots[0]}回 (${((state.shots[0] / totalShots) * 100).toFixed(1)}%), ${basisObj.labels[1]}=${state.shots[1]}回 (${((state.shots[1] / totalShots) * 100).toFixed(1)}%)`;
+      } else {
+        document.getElementById("shot-summary").textContent = "測定履歴: まだサンプリングしていません";
+      }
+
+      // Robertson checks
+      const pairs = [
+        { name: "(σₓ, σᵧ)", A: SIGMA.X, B: SIGMA.Y },
+        { name: "(σᵧ, σ₂)", A: SIGMA.Y, B: SIGMA.Z },
+        { name: "(σ₂, σₓ)", A: SIGMA.Z, B: SIGMA.X }
+      ];
+      let allPass = true;
+      document.getElementById("robertson-list").innerHTML = pairs.map(pair => {
+        const lhs = C.abs(expect(commutator(pair.A, pair.B), state.psi)) / 2;
+        const rhs = stdDev(pair.A, state.psi) * stdDev(pair.B, state.psi);
+        const ok = lhs <= rhs + 1e-9;
+        if (!ok) allPass = false;
+        return `
+          <div class="bg-slate-950 border border-slate-800 rounded-xl p-2.5 space-y-1.5">
+            <div class="flex items-center justify-between text-[11px] font-mono-tech">
+              <span class="text-slate-200 font-semibold">${pair.name}</span>
+              <span class="${ok ? 'text-emerald-400' : 'text-rose-400'}">${lhs.toFixed(3)} ≤ ${rhs.toFixed(3)} [${ok ? 'PASS' : 'FAIL'}]</span>
+            </div>
+            <div class="space-y-1">
+              <div class="h-1.5 bg-slate-900 rounded-full overflow-hidden">
+                <div class="h-full bg-emerald-400 rounded-full" style="width:${Math.min(100, rhs * 100).toFixed(1)}%"></div>
+              </div>
+              <div class="h-1.5 bg-slate-900 rounded-full overflow-hidden">
+                <div class="h-full bg-violet-400 rounded-full" style="width:${Math.min(100, lhs * 100).toFixed(1)}%"></div>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+      const badge = document.getElementById("rob-all-badge");
+      badge.textContent = allPass ? "ALL PASS" : "CHECK";
+    }
+
+    // =========================================================
+    // Controls
+    // =========================================================
+    function stepOnce() {
+      const [hx, hy, hz] = getH();
+      state.psi = evolveQubit(state.psi, hx, hy, hz, 0.08);
+      state.trail.push(bloch(state.psi));
+      if (state.trail.length > 80) state.trail.shift();
+      renderAll();
+    }
+
+    function stopPlay() {
+      state.playing = false;
+      if (state.timer !== null) { clearInterval(state.timer); state.timer = null; }
+      document.getElementById("btn-play").textContent = "回転再生";
+    }
+
+    function measure(count) {
+      const basisObj = BASES[state.basis];
+      const p0 = C.abs2(inner(basisObj.vecs[0], state.psi));
+      for (let i = 0; i < count; i++) {
+        if (Math.random() < p0) state.shots[0] += 1;
+        else state.shots[1] += 1;
+      }
+      renderAll();
+    }
+
+    function trainBorn() {
+      stopPlay();
+      const targetP0 = parseFloat(document.getElementById("target-p0").value);
+      let theta = Math.PI / 4;
+      const lr = 0.25;
+      const eps = 1e-4;
+      let loss = 0;
+      for (let i = 0; i < 80; i++) {
+        const evalLoss = th => {
+          const p = evolveQubit([[1, 0], [0, 0]], 0, 0.5, 0, th);
+          const p0 = C.abs2(inner([[1, 0], [0, 0]], p));
+          return (p0 - targetP0) ** 2 + ((1 - p0) - (1 - targetP0)) ** 2;
+        };
+        loss = evalLoss(theta);
+        const grad = (evalLoss(theta + eps) - evalLoss(theta - eps)) / (2 * eps);
+        theta -= lr * grad;
+      }
+      state.psi = evolveQubit([[1, 0], [0, 0]], 0, 0.5, 0, theta);
+      state.trail = [];
+      state.shots = [0, 0];
+      state.basis = "Z";
+      document.querySelectorAll(".basis-btn").forEach(b => {
+        const active = b.dataset.basis === "Z";
+        b.className = active
+          ? "basis-btn px-2.5 py-1 rounded-md text-[11px] font-medium bg-violet-500/20 text-violet-300 border border-violet-500/40 transition"
+          : "basis-btn px-2.5 py-1 rounded-md text-[11px] font-medium bg-slate-800 text-slate-300 border border-slate-700 transition";
+      });
+      document.getElementById("train-msg").textContent =
+        `学習完了: θ = ${theta.toFixed(3)} rad, 損失 = ${loss.toExponential(2)}, Z基底 p(0) ≈ ${(C.abs2(inner([[1, 0], [0, 0]], state.psi)) * 100).toFixed(2)}%`;
+      renderAll();
+    }
+
+    window.onload = () => {
+      state.trail = [bloch(state.psi)];
+      ["hx-slider", "hy-slider", "hz-slider"].forEach(id => {
+        document.getElementById(id).addEventListener("input", renderAll);
+      });
+      document.getElementById("target-p0").addEventListener("input", e => {
+        document.getElementById("target-p0-val").textContent = parseFloat(e.target.value).toFixed(2);
+      });
+      document.getElementById("btn-play").addEventListener("click", () => {
+        if (state.playing) {
+          stopPlay();
+        } else {
+          state.playing = true;
+          document.getElementById("btn-play").textContent = "停止";
+          state.timer = setInterval(stepOnce, 45);
+        }
+      });
+      document.getElementById("btn-step").addEventListener("click", () => { stopPlay(); stepOnce(); });
+      document.getElementById("btn-reset").addEventListener("click", () => {
+        stopPlay();
+        state.psi = [[1, 0], [0, 0]];
+        state.trail = [bloch(state.psi)];
+        state.shots = [0, 0];
+        renderAll();
+      });
+      document.getElementById("btn-train").addEventListener("click", trainBorn);
+
+      document.querySelectorAll(".basis-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.basis = btn.dataset.basis;
+          state.shots = [0, 0];
+          document.querySelectorAll(".basis-btn").forEach(b => {
+            const active = b.dataset.basis === state.basis;
+            b.className = active
+              ? "basis-btn px-2.5 py-1 rounded-md text-[11px] font-medium bg-violet-500/20 text-violet-300 border border-violet-500/40 transition"
+              : "basis-btn px-2.5 py-1 rounded-md text-[11px] font-medium bg-slate-800 text-slate-300 border border-slate-700 transition";
+          });
+          renderAll();
+        });
+      });
+
+      document.getElementById("btn-measure-1").addEventListener("click", () => measure(1));
+      document.getElementById("btn-measure-100").addEventListener("click", () => measure(100));
+      document.getElementById("btn-measure-clear").addEventListener("click", () => { state.shots = [0, 0]; renderAll(); });
+      window.addEventListener("resize", renderBloch);
+
+      renderAll();
+    };
+  </script>
+</body>
+</html>
