@@ -65,11 +65,11 @@ class TestQuantumPhysicsAI(unittest.TestCase):
                 self.assertAlmostEqual(abs(comm[i][j] - 2j * qm_ai.SIGMA_Z[i][j]), 0.0, places=12)
 
     def test_born_classifier_training_converges(self):
-        psi, _, losses = qm_ai.train_born_classifier((0.75, 0.25), steps=80, lr=0.25)
+        psi, _, losses = qm_ai.train_born_parameter_shift(0.75)
         probs = qm_ai.born_probs([[1, 0], [0, 1]], psi)
         self.assertAlmostEqual(probs[0], 0.75, places=4)
         self.assertAlmostEqual(probs[1], 0.25, places=4)
-        self.assertLess(losses[-1], losses[0])
+        self.assertLess(losses[-1], 1e-12)
 
 
 if __name__ == "__main__":
