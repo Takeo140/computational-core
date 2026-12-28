@@ -1,4 +1,4 @@
-# SR-AI: Special-Relativity Physical AI Package (`c = 1`)
+# SR-AI Pro: Special-Relativity Physical AI Package (`c = 1`)
 
 A complete package built on the Lean 4 formalization (`SpecialRelativity.lean`, `namespace SR`) as its mathematical kernel: **a Python AI implementation, an interactive browser app, automated tests, and the Lean 4 source**.
 
@@ -8,7 +8,8 @@ A complete package built on the Lean 4 formalization (`SpecialRelativity.lean`, 
 - `sr_ai.py` — dependency-free Python 3 physical AI
   - `RelativisticCausalAttention`: past-light-cone mask with proper-time weighting (Lorentz-invariant attention)
   - `TwinParadoxPlanner`: longest-proper-time route search based on the reverse triangle inequality (`SR.twin_paradox`)
-  - `VelocityAdditionLayer`: recurrent update layer with a subluminal guarantee via `SR.vadd`
+  - `vadd_chain()`: high-precision multi-step velocity addition in rapidity space (subluminal by construction)
+  - 1+3D Lorentz boost, invariant interval, and proper time
   - `RelativisticHMC`: physics optimizer on the mass shell `E² - p² = m²`, with a classical momentum-SGD comparison
   - `verify_theorems()`: randomized numerical audit of all 14 theorems
 - `test_sr_ai.py` — automated `unittest` verification tests
@@ -22,7 +23,7 @@ A complete package built on the Lean 4 formalization (`SpecialRelativity.lean`, 
 
 ```bash
 # Python physical-AI demo (observer boost velocity v is configurable)
-python3 sr_ai.py --v 0.6
+python3 sr_ai.py --v 0.75
 
 # Automated tests
 python3 -m unittest test_sr_ai.py -v
