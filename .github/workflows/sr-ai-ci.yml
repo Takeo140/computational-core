@@ -1,0 +1,42 @@
+name: sr-ai CI
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+    paths:
+      - 'sr-ai/**'
+      - '.github/workflows/sr-ai-ci.yml'
+  pull_request:
+    paths:
+      - 'sr-ai/**'
+      - '.github/workflows/sr-ai-ci.yml'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Python tests
+        working-directory: sr-ai
+        run: python -m unittest test_sr_ai.py -v
+      - name: Install elan
+        run: |
+          curl https://elan.lean-lang.org/elan-init.sh -sSf | sh -s -- -y
+          echo "$HOME/.elan/bin" >> $GITHUB_PATH
+      - name: Lean check
+        run: |
+          lake update
+          lake exe cache get
+          lake env lean sr-ai/SpecialRelativity.lean
