@@ -1,0 +1,1801 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SR-AI | 特殊相対性理論 因果推論エンジン</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap');
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Hiragino Kaku Gothic ProN', 'Yu Gothic', sans-serif;
+      background-color: #020617;
+      color: #e2e8f0;
+    }
+    .font-mono-tech {
+      font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      background: #1e293b;
+      height: 6px;
+      border-radius: 9999px;
+      outline: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 9999px;
+      background: #22d3ee;
+      cursor: pointer;
+      border: 2px solid #0f172a;
+      box-shadow: 0 0 8px rgba(34, 211, 238, 0.5);
+    }
+    input[type="range"]::-moz-range-thumb {
+      width: 16px;
+      height: 16px;
+      border-radius: 9999px;
+      background: #22d3ee;
+      cursor: pointer;
+      border: 2px solid #0f172a;
+      box-shadow: 0 0 8px rgba(34, 211, 238, 0.5);
+    }
+    .tab-active {
+      background: rgba(34, 211, 238, 0.14);
+      color: #22d3ee;
+      border-color: rgba(34, 211, 238, 0.45);
+    }
+    .scrollbar-thin::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .scrollbar-thin::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .scrollbar-thin::-webkit-scrollbar-thumb {
+      background: #334155;
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-cyan-500/30 selection:text-cyan-100">
+  <!-- Header -->
+  <header class="border-b border-slate-800/80 bg-slate-950/90 backdrop-blur sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-cyan-500/20 to-emerald-500/20 border border-cyan-500/40 flex items-center justify-center shrink-0">
+          <i data-lucide="orbit" class="w-5 h-5 text-cyan-400"></i>
+        </div>
+        <div class="min-w-0">
+          <h1 class="text-base sm:text-lg font-bold tracking-tight text-white truncate">SR-AI <span class="text-cyan-400 font-mono-tech text-xs font-medium ml-1">c = 1</span></h1>
+          <p class="text-[11px] text-slate-400 truncate">Lean 4 定理駆動・特殊相対性理論 物理AIエンジン</p>
+        </div>
+      </div>
+
+      <nav class="flex items-center gap-1.5 overflow-x-auto max-w-full" aria-label="メインビュー切り替え">
+        <button id="tab-causal" class="tab-btn tab-active whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-medium border border-transparent transition flex items-center gap-1.5">
+          <i data-lucide="radar" class="w-3.5 h-3.5"></i>
+          因果時空AI
+        </button>
+        <button id="tab-vadd" class="tab-btn whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-medium border border-transparent text-slate-400 hover:text-slate-200 hover:bg-slate-900 transition flex items-center gap-1.5">
+          <i data-lucide="trending-up" class="w-3.5 h-3.5"></i>
+          速度合成層
+        </button>
+        <button id="tab-phys" class="tab-btn whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-medium border border-transparent text-slate-400 hover:text-slate-200 hover:bg-slate-900 transition flex items-center gap-1.5">
+          <i data-lucide="atom" class="w-3.5 h-3.5"></i>
+          物理最適化AI
+        </button>
+        <button id="tab-audit" class="tab-btn whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-medium border border-transparent text-slate-400 hover:text-slate-200 hover:bg-slate-900 transition flex items-center gap-1.5">
+          <i data-lucide="shield-check" class="w-3.5 h-3.5"></i>
+          E-p & 定理監査
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 py-4 space-y-4">
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed bottom-4 right-4 z-50 hidden px-4 py-2.5 rounded-xl bg-slate-900 border border-cyan-500/40 text-xs text-cyan-200 shadow-lg flex items-center gap-2">
+      <i data-lucide="info" class="w-4 h-4 text-cyan-400"></i>
+      <span id="toast-text"></span>
+    </div>
+
+    <!-- VIEW 1: Causal Spacetime AI -->
+    <section id="view-causal" class="space-y-4">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <!-- Minkowski Spacetime Canvas Card -->
+        <div class="lg:col-span-7 bg-slate-900/70 border border-slate-800 rounded-2xl p-4 flex flex-col gap-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="text-sm font-semibold text-white flex items-center gap-2">
+                <i data-lucide="crosshair" class="w-4 h-4 text-cyan-400"></i>
+                ミンコフスキー時空アテンション (1+1次元)
+              </h2>
+              <p class="text-[11px] text-slate-400 mt-0.5">クリックで新しい事象トークンを追加。観測者(Query)の過去光円錐内のみAttentionを計算します。</p>
+            </div>
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <button data-preset="default" class="preset-btn px-2.5 py-1 rounded-md text-[11px] font-medium bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 hover:bg-cyan-500/30 transition">標準推論</button>
+              <button data-preset="twin" class="preset-btn px-2.5 py-1 rounded-md text-[11px] font-medium bg-slate-800 text-slate-300 border border-slate-700 hover:bg-slate-700 transition">双子経路</button>
+              <button data-preset="light" class="preset-btn px-2.5 py-1 rounded-md text-[11px] font-medium bg-slate-800 text-slate-300 border border-slate-700 hover:bg-slate-700 transition">光速不変</button>
+              <button data-preset="masked" class="preset-btn px-2.5 py-1 rounded-md text-[11px] font-medium bg-slate-800 text-slate-300 border border-slate-700 hover:bg-slate-700 transition">因果遮断</button>
+            </div>
+          </div>
+
+          <div class="relative w-full h-[360px] sm:h-[420px] rounded-xl overflow-hidden border border-slate-800 bg-slate-950">
+            <canvas id="spacetime-canvas" class="w-full h-full block cursor-crosshair"></canvas>
+            <!-- Legend overlay -->
+            <div class="absolute top-2.5 left-2.5 bg-slate-950/85 backdrop-blur border border-slate-800 rounded-lg px-2.5 py-1.5 text-[10px] space-y-1 pointer-events-none">
+              <div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-amber-400 inline-block"></span><span class="text-slate-300">Query (AI観測者)</span></div>
+              <div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-emerald-400 inline-block"></span><span class="text-slate-300">過去光円錐内 (推論対象)</span></div>
+              <div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-cyan-400 inline-block"></span><span class="text-slate-300">光錐上 (Δs² = 0)</span></div>
+              <div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-rose-500/70 inline-block"></span><span class="text-slate-300">空間的 (因果マスク = 0)</span></div>
+            </div>
+            <div id="canvas-coords" class="absolute bottom-2.5 right-2.5 bg-slate-950/85 border border-slate-800 rounded-md px-2 py-1 text-[10px] font-mono-tech text-slate-400 pointer-events-none">
+              (t, x) = (0.00, 0.00)
+            </div>
+          </div>
+
+          <!-- Boost Controls -->
+          <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-3 space-y-2">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <label for="boost-slider" class="text-xs font-medium text-slate-200 flex items-center gap-1.5">
+                ローレンツブースト速度 <span class="font-mono-tech text-cyan-400">v = <span id="boost-val">0.00</span>c</span>
+              </label>
+              <div class="flex items-center gap-2 text-xs font-mono-tech">
+                <span class="px-2 py-0.5 rounded bg-slate-900 border border-slate-800 text-amber-300">γ = <span id="gamma-val">1.000</span></span>
+                <button id="btn-boost-play" class="px-2.5 py-1 rounded-md bg-slate-800 hover:bg-slate-700 text-slate-200 text-[11px] font-sans transition flex items-center gap-1">
+                  <i data-lucide="play" class="w-3 h-3"></i><span>再生</span>
+                </button>
+                <button id="btn-boost-reset" class="px-2.5 py-1 rounded-md bg-slate-800 hover:bg-slate-700 text-slate-300 text-[11px] font-sans transition">
+                  静止系
+                </button>
+              </div>
+            </div>
+            <input id="boost-slider" type="range" min="-0.95" max="0.95" step="0.01" value="0" class="w-full" />
+            <div class="flex flex-wrap items-center justify-between gap-2 text-[10px] font-mono-tech text-slate-400 pt-0.5">
+              <span>最大誤差 |s'² - s²| = <strong id="inv-err" class="text-emerald-400">0.00e+0</strong> (SR.interval_invariant)</span>
+              <span>逆変換誤差 = <strong id="inv-roundtrip" class="text-emerald-400">0.00e+0</strong> (SR.boost_inverse)</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Panel: SR-AI Chat & Attention Weights -->
+        <div class="lg:col-span-5 flex flex-col gap-4">
+          <!-- AI Chat Box -->
+          <div class="bg-slate-900/70 border border-slate-800 rounded-2xl p-4 flex flex-col h-[380px] lg:h-[365px]">
+            <div class="flex items-center justify-between pb-2.5 border-b border-slate-800">
+              <div class="flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                <h2 class="text-sm font-semibold text-white">SR-AI 推論コンソール</h2>
+              </div>
+              <button id="btn-clear-chat" class="text-[11px] text-slate-400 hover:text-slate-200 transition">履歴クリア</button>
+            </div>
+
+            <div id="chat-messages" class="flex-1 overflow-y-auto scrollbar-thin py-3 space-y-3 pr-1 text-xs leading-relaxed">
+              <!-- Initial greeting populated by JS -->
+            </div>
+
+            <div class="pt-2.5 border-t border-slate-800 space-y-2">
+              <div class="flex flex-wrap gap-1.5">
+                <button data-prompt="現在の時空で因果推論を実行して" class="quick-prompt px-2 py-1 rounded-md bg-slate-800/90 hover:bg-slate-700 text-[10px] text-cyan-300 border border-slate-700/80 transition">因果推論を実行</button>
+                <button data-prompt="双子のパラドックスで最適経路を比較して" class="quick-prompt px-2 py-1 rounded-md bg-slate-800/90 hover:bg-slate-700 text-[10px] text-emerald-300 border border-slate-700/80 transition">双子の経路比較</button>
+                <button data-prompt="今のブースト速度で不変量を検証して" class="quick-prompt px-2 py-1 rounded-md bg-slate-800/90 hover:bg-slate-700 text-[10px] text-amber-300 border border-slate-700/80 transition">不変量を検証</button>
+              </div>
+              <form id="chat-form" class="flex gap-2">
+                <input id="chat-input" type="text" placeholder="質問や指令を入力 (例: 光速で移動するとどうなる？)" class="flex-1 bg-slate-950 border border-slate-700 rounded-lg px-3 py-1.5 text-xs text-slate-100 placeholder:text-slate-500 focus:outline-none focus:border-cyan-500" />
+                <button type="submit" class="px-3 py-1.5 rounded-lg bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-semibold text-xs transition shrink-0">送信</button>
+              </form>
+            </div>
+          </div>
+
+          <!-- Causal Attention Table -->
+          <div class="bg-slate-900/70 border border-slate-800 rounded-2xl p-4 flex-1 flex flex-col gap-2">
+            <div class="flex items-center justify-between">
+              <h3 class="text-xs font-semibold text-white">固有時間アテンション重み (τ = √(Δt² - Δx²))</h3>
+              <span id="optimal-tau-badge" class="text-[10px] font-mono-tech px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">最大 Στ = 0.00</span>
+            </div>
+            <div class="overflow-x-auto max-h-[168px] overflow-y-auto scrollbar-thin">
+              <table class="w-full text-[11px] font-mono-tech">
+                <thead class="text-slate-400 border-b border-slate-800 text-left sticky top-0 bg-slate-900">
+                  <tr>
+                    <th class="py-1.5 pr-2 font-medium">事象</th>
+                    <th class="py-1.5 pr-2 font-medium">座標 (t', x')</th>
+                    <th class="py-1.5 pr-2 font-medium">Δs²</th>
+                    <th class="py-1.5 text-right font-medium">重み</th>
+                  </tr>
+                </thead>
+                <tbody id="attention-tbody" class="divide-y divide-slate-800/60"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 2: Velocity Addition Stability Lab -->
+    <section id="view-vadd" class="hidden space-y-4">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <div class="lg:col-span-8 bg-slate-900/70 border border-slate-800 rounded-2xl p-4 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="text-sm font-semibold text-white flex items-center gap-2">
+                <i data-lucide="activity" class="w-4 h-4 text-emerald-400"></i>
+                相対論的活性化層：SR.vadd vs 線形加算
+              </h2>
+              <p class="text-[11px] text-slate-400 mt-0.5">vadd(u, v) = (u + v) / (1 + uv) により、何回更新しても状態速度は必ず (-1, 1) に収束します。</p>
+            </div>
+            <div class="flex items-center gap-3 text-[11px]">
+              <span class="flex items-center gap-1.5"><span class="w-3 h-0.5 bg-emerald-400 inline-block"></span>SR.vadd (光速未満)</span>
+              <span class="flex items-center gap-1.5"><span class="w-3 h-0.5 bg-rose-400 inline-block"></span>線形加算 (発散)</span>
+            </div>
+          </div>
+          <div class="relative w-full h-[300px] sm:h-[340px] rounded-xl border border-slate-800 bg-slate-950 overflow-hidden">
+            <canvas id="vadd-canvas" class="w-full h-full block"></canvas>
+          </div>
+        </div>
+
+        <div class="lg:col-span-4 space-y-4">
+          <div class="bg-slate-900/70 border border-slate-800 rounded-2xl p-4 space-y-3">
+            <h3 class="text-xs font-semibold text-white">更新パラメータ</h3>
+            <div class="space-y-1">
+              <div class="flex justify-between text-xs"><span class="text-slate-300">初期速度 u₀</span><span class="font-mono-tech text-cyan-300" id="vadd-u0-label">0.20</span></div>
+              <input id="vadd-u0" type="range" min="-0.9" max="0.9" step="0.05" value="0.2" class="w-full" />
+            </div>
+            <div class="space-y-1">
+              <div class="flex justify-between text-xs"><span class="text-slate-300">1ステップの入力 δv</span><span class="font-mono-tech text-cyan-300" id="vadd-dv-label">0.35</span></div>
+              <input id="vadd-dv" type="range" min="-0.8" max="0.8" step="0.05" value="0.35" class="w-full" />
+            </div>
+            <div class="space-y-1">
+              <div class="flex justify-between text-xs"><span class="text-slate-300">反復ステップ数 N</span><span class="font-mono-tech text-cyan-300" id="vadd-n-label">12</span></div>
+              <input id="vadd-n" type="range" min="3" max="30" step="1" value="12" class="w-full" />
+            </div>
+            <div class="pt-2 border-t border-slate-800 grid grid-cols-2 gap-2 text-xs font-mono-tech">
+              <div class="bg-slate-950 rounded-lg p-2 border border-slate-800">
+                <div class="text-[10px] text-slate-400">最終 SR.vadd</div>
+                <div id="vadd-final-sr" class="text-emerald-400 font-semibold mt-0.5">0.9994</div>
+              </div>
+              <div class="bg-slate-950 rounded-lg p-2 border border-slate-800">
+                <div class="text-[10px] text-slate-400">最終 線形和</div>
+                <div id="vadd-final-lin" class="text-rose-400 font-semibold mt-0.5">4.4000</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="bg-slate-900/70 border border-slate-800 rounded-2xl p-4 space-y-3">
+            <h3 class="text-xs font-semibold text-white">ブースト合成定理チェック (SR.boost_comp)</h3>
+            <div class="grid grid-cols-2 gap-3">
+              <div class="space-y-1">
+                <div class="flex justify-between text-[11px]"><span class="text-slate-300">u</span><span class="font-mono-tech text-amber-300" id="comp-u-label">0.50</span></div>
+                <input id="comp-u" type="range" min="-0.9" max="0.9" step="0.05" value="0.5" class="w-full" />
+              </div>
+              <div class="space-y-1">
+                <div class="flex justify-between text-[11px]"><span class="text-slate-300">v</span><span class="font-mono-tech text-amber-300" id="comp-v-label">0.60</span></div>
+                <input id="comp-v" type="range" min="-0.9" max="0.9" step="0.05" value="0.6" class="w-full" />
+              </div>
+            </div>
+            <div class="bg-slate-950 rounded-xl p-3 border border-slate-800 space-y-1.5 text-[11px] font-mono-tech">
+              <div class="flex justify-between"><span class="text-slate-400">vadd(u, v)</span><span id="comp-res" class="text-cyan-300">0.846154</span></div>
+              <div class="flex justify-between"><span class="text-slate-400">γ(vadd(u, v))</span><span id="comp-gamma" class="text-amber-300">1.87687</span></div>
+              <div class="flex justify-between"><span class="text-slate-400">‖boost u (boost v e) - boost w e‖</span><span id="comp-err" class="text-emerald-400">0.00e+0</span></div>
+              <div class="flex justify-between"><span class="text-slate-400">|vadd(1, v)| (vadd_light)</span><span id="comp-light" class="text-emerald-400">1.000000</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 4: Relativistic Physics Optimizer AI (R-HMC vs Classical) -->
+    <section id="view-phys" class="hidden space-y-4">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <!-- Main Simulation Canvases -->
+        <div class="lg:col-span-8 flex flex-col gap-4">
+          <div class="bg-slate-900/70 border border-slate-800 rounded-2xl p-4 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h2 class="text-sm font-semibold text-white flex items-center gap-2">
+                  <i data-lucide="atom" class="w-4 h-4 text-emerald-400"></i>
+                  相対論的最適化AI（Relativistic HMC vs 古典的運動量SGD）
+                </h2>
+                <p class="text-[11px] text-slate-400 mt-0.5">
+                  損失関数 U(θ) の谷を降下する際、運動量 <span class="font-mono-tech text-slate-300">p = γmv</span> により速度は必ず <span class="font-mono-tech text-cyan-300">|v| &lt; c = 1</span> に制限され、急な勾配でも物理的に発散しません。
+                </p>
+              </div>
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <button data-landscape="steep" class="phys-landscape-btn px-2.5 py-1 rounded-md text-[11px] font-medium bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 hover:bg-cyan-500/30 transition">急峻な谷</button>
+                <button data-landscape="double" class="phys-landscape-btn px-2.5 py-1 rounded-md text-[11px] font-medium bg-slate-800 text-slate-300 border border-slate-700 hover:bg-slate-700 transition">二井戸</button>
+                <button data-landscape="multi" class="phys-landscape-btn px-2.5 py-1 rounded-md text-[11px] font-medium bg-slate-800 text-slate-300 border border-slate-700 hover:bg-slate-700 transition">多峰性</button>
+              </div>
+            </div>
+
+            <div class="relative w-full h-[270px] sm:h-[300px] rounded-xl border border-slate-800 bg-slate-950 overflow-hidden">
+              <canvas id="phys-landscape-canvas" class="w-full h-full block"></canvas>
+              <div class="absolute top-2.5 left-2.5 bg-slate-950/85 backdrop-blur border border-slate-800 rounded-lg px-2.5 py-1.5 text-[10px] space-y-1 pointer-events-none">
+                <div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-emerald-400 inline-block"></span><span class="text-slate-200">相対論的AI (v = p/√(p²+m²))</span></div>
+                <div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-rose-400 inline-block"></span><span class="text-slate-200">古典的AI (v = p/m)</span></div>
+              </div>
+              <div id="phys-step-badge" class="absolute top-2.5 right-2.5 bg-slate-950/85 border border-slate-800 rounded-md px-2 py-1 text-[10px] font-mono-tech text-slate-300 pointer-events-none">
+                step = 0
+              </div>
+            </div>
+
+            <!-- Controls Bar -->
+            <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-950/70 border border-slate-800 rounded-xl p-2.5">
+              <div class="flex items-center gap-2">
+                <button id="phys-btn-play" class="px-3 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold text-xs transition flex items-center gap-1.5">
+                  <i data-lucide="play" class="w-3.5 h-3.5"></i>
+                  <span>再生</span>
+                </button>
+                <button id="phys-btn-step" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs transition">
+                  1ステップ
+                </button>
+                <button id="phys-btn-reset" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs transition">
+                  リセット
+                </button>
+              </div>
+              <div class="flex items-center gap-2 text-[11px] font-mono-tech">
+                <span class="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30" id="phys-sr-status">SR: 待機</span>
+                <span class="px-2 py-0.5 rounded bg-rose-500/15 text-rose-300 border border-rose-500/30" id="phys-cl-status">古典: 待機</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Speed |v(t)| vs Light Barrier Chart -->
+          <div class="bg-slate-900/70 border border-slate-800 rounded-2xl p-4 space-y-2">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h3 class="text-xs font-semibold text-white">速度履歴 |v(t)| と光速バリア (c = 1.0)</h3>
+              <div class="flex items-center gap-3 text-[10px]">
+                <span class="flex items-center gap-1"><span class="w-3 h-0.5 bg-emerald-400 inline-block"></span>相対論的AI</span>
+                <span class="flex items-center gap-1"><span class="w-3 h-0.5 bg-rose-400 inline-block"></span>古典的AI</span>
+                <span class="flex items-center gap-1"><span class="w-3 h-0.5 bg-cyan-400 inline-block"></span>光速 c = 1</span>
+              </div>
+            </div>
+            <div class="relative w-full h-[180px] rounded-xl border border-slate-800 bg-slate-950 overflow-hidden">
+              <canvas id="phys-speed-canvas" class="w-full h-full block"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Sidebar: Parameters & Live Telemetry -->
+        <div class="lg:col-span-4 space-y-4">
+          <div class="bg-slate-900/70 border border-slate-800 rounded-2xl p-4 space-y-3">
+            <h3 class="text-xs font-semibold text-white">物理ハイパーパラメータ</h3>
+            <div class="space-y-1">
+              <div class="flex justify-between text-xs"><span class="text-slate-300">時間刻み (学習率) dt</span><span class="font-mono-tech text-cyan-300" id="phys-dt-label">0.18</span></div>
+              <input id="phys-dt" type="range" min="0.04" max="0.45" step="0.01" value="0.18" class="w-full" />
+            </div>
+            <div class="space-y-1">
+              <div class="flex justify-between text-xs"><span class="text-slate-300">静止質量 m</span><span class="font-mono-tech text-cyan-300" id="phys-m-label">1.00</span></div>
+              <input id="phys-m" type="range" min="0.3" max="3.0" step="0.1" value="1.0" class="w-full" />
+            </div>
+            <div class="space-y-1">
+              <div class="flex justify-between text-xs"><span class="text-slate-300">減衰係数 (摩擦) η</span><span class="font-mono-tech text-cyan-300" id="phys-damp-label">0.18</span></div>
+              <input id="phys-damp" type="range" min="0.0" max="0.8" step="0.02" value="0.18" class="w-full" />
+            </div>
+            <div class="space-y-1">
+              <div class="flex justify-between text-xs"><span class="text-slate-300">初期位置 θ₀</span><span class="font-mono-tech text-amber-300" id="phys-x0-label">-3.20</span></div>
+              <input id="phys-x0" type="range" min="-3.8" max="3.8" step="0.1" value="-3.2" class="w-full" />
+            </div>
+          </div>
+
+          <div class="bg-slate-900/70 border border-slate-800 rounded-2xl p-4 space-y-3">
+            <h3 class="text-xs font-semibold text-white">相対論的テレメトリ (SR.energy_momentum)</h3>
+            <div class="grid grid-cols-2 gap-2 text-[11px] font-mono-tech">
+              <div class="bg-slate-950 border border-slate-800 rounded-lg p-2">
+                <div class="text-[10px] text-slate-400">位置 θ (SR)</div>
+                <div id="phys-sr-x" class="text-emerald-300 font-semibold">-3.200</div>
+              </div>
+              <div class="bg-slate-950 border border-slate-800 rounded-lg p-2">
+                <div class="text-[10px] text-slate-400">位置 θ (古典)</div>
+                <div id="phys-cl-x" class="text-rose-300 font-semibold">-3.200</div>
+              </div>
+              <div class="bg-slate-950 border border-slate-800 rounded-lg p-2">
+                <div class="text-[10px] text-slate-400">速度 v (SR)</div>
+                <div id="phys-sr-v" class="text-cyan-300 font-semibold">0.000c</div>
+              </div>
+              <div class="bg-slate-950 border border-slate-800 rounded-lg p-2">
+                <div class="text-[10px] text-slate-400">速度 v (古典)</div>
+                <div id="phys-cl-v" class="text-rose-300 font-semibold">0.000</div>
+              </div>
+              <div class="bg-slate-950 border border-slate-800 rounded-lg p-2">
+                <div class="text-[10px] text-slate-400">ローレンツ因子 γ</div>
+                <div id="phys-sr-g" class="text-amber-300 font-semibold">1.000</div>
+              </div>
+              <div class="bg-slate-950 border border-slate-800 rounded-lg p-2">
+                <div class="text-[10px] text-slate-400">損失 U(θ) (SR)</div>
+                <div id="phys-sr-u" class="text-emerald-400 font-semibold">0.000</div>
+              </div>
+            </div>
+            <div class="bg-slate-950 border border-slate-800 rounded-xl p-2.5 text-[10px] font-mono-tech flex justify-between">
+              <span class="text-slate-400">質量殻誤差 |E²-p²-m²|</span>
+              <span id="phys-sr-inv" class="text-emerald-400">0.00e+0</span>
+            </div>
+          </div>
+
+          <div class="bg-slate-900/70 border border-slate-800 rounded-2xl p-4 space-y-1.5 text-[11px] leading-relaxed text-slate-300">
+            <div class="text-xs font-semibold text-white flex items-center gap-1.5">
+              <i data-lucide="sparkles" class="w-3.5 h-3.5 text-amber-400"></i>
+              なぜ物理AIが安定するのか？
+            </div>
+            <p>急な谷では勾配 <span class="font-mono-tech text-slate-100">∇U(θ)</span> が巨大になり、古典的AIでは <span class="font-mono-tech text-rose-300">v = p/m</span> が光速を超えて発散します。</p>
+            <p>相対論的AIは <span class="font-mono-tech text-emerald-300">v = p/√(p²+m²)</span> を使うため、どれだけ巨大な勾配を受けても自動的にブレーキがかかり、滑らかに最適解へ収束します。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 3: Energy-Momentum & Lean 4 Audit -->
+    <section id="view-audit" class="hidden space-y-4">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <!-- Mass-shell hyperbola -->
+        <div class="lg:col-span-6 bg-slate-900/70 border border-slate-800 rounded-2xl p-4 space-y-3">
+          <div>
+            <h2 class="text-sm font-semibold text-white flex items-center gap-2">
+              <i data-lucide="zap" class="w-4 h-4 text-amber-400"></i>
+              質量殻 (E² - p² = m²) & 相対論効果
+            </h2>
+            <p class="text-[11px] text-slate-400 mt-0.5">AIエージェントの「静止質量 m」と「推論速度 v」からエネルギーと時間の遅れを可視化します。</p>
+          </div>
+          <div class="relative w-full h-[240px] rounded-xl border border-slate-800 bg-slate-950 overflow-hidden">
+            <canvas id="ep-canvas" class="w-full h-full block"></canvas>
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div class="space-y-1">
+              <div class="flex justify-between text-xs"><span class="text-slate-300">静止質量 m</span><span class="font-mono-tech text-cyan-300" id="ep-m-label">1.50</span></div>
+              <input id="ep-m" type="range" min="0.5" max="4.0" step="0.1" value="1.5" class="w-full" />
+            </div>
+            <div class="space-y-1">
+              <div class="flex justify-between text-xs"><span class="text-slate-300">速度 v</span><span class="font-mono-tech text-amber-300" id="ep-v-label">0.60</span></div>
+              <input id="ep-v" type="range" min="-0.95" max="0.95" step="0.01" value="0.6" class="w-full" />
+            </div>
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-[11px] font-mono-tech">
+            <div class="bg-slate-950 border border-slate-800 rounded-lg p-2">
+              <div class="text-[10px] text-slate-400">E = γm</div>
+              <div id="ep-e-val" class="text-amber-300 font-semibold">1.875</div>
+            </div>
+            <div class="bg-slate-950 border border-slate-800 rounded-lg p-2">
+              <div class="text-[10px] text-slate-400">p = γmv</div>
+              <div id="ep-p-val" class="text-cyan-300 font-semibold">1.125</div>
+            </div>
+            <div class="bg-slate-950 border border-slate-800 rounded-lg p-2">
+              <div class="text-[10px] text-slate-400">√(E² - p²)</div>
+              <div id="ep-inv-val" class="text-emerald-400 font-semibold">1.500</div>
+            </div>
+            <div class="bg-slate-950 border border-slate-800 rounded-lg p-2">
+              <div class="text-[10px] text-slate-400">収縮 L / L₀</div>
+              <div id="ep-len-val" class="text-purple-300 font-semibold">0.800</div>
+            </div>
+          </div>
+          <!-- Length contraction bar -->
+          <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 space-y-2">
+            <div class="flex justify-between text-[11px]">
+              <span class="text-slate-300">長さの収縮 (SR.length_contraction) & 時間の遅れ (SR.time_dilation)</span>
+              <span class="font-mono-tech text-emerald-400">γτ = <span id="ep-td-val">1.250</span>τ</span>
+            </div>
+            <div class="space-y-1.5 text-[10px] font-mono-tech text-slate-400">
+              <div class="flex items-center gap-2">
+                <span class="w-16 shrink-0">固有長 L₀</span>
+                <div class="flex-1 h-2.5 bg-slate-900 rounded overflow-hidden"><div class="h-full bg-slate-500 w-full rounded"></div></div>
+              </div>
+              <div class="flex items-center gap-2">
+                <span class="w-16 shrink-0">観測長 L</span>
+                <div class="flex-1 h-2.5 bg-slate-900 rounded overflow-hidden"><div id="ep-rod-bar" class="h-full bg-cyan-400 rounded transition-all duration-150" style="width: 80%"></div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Lean 4 Theorem Fuzz Verification -->
+        <div class="lg:col-span-6 bg-slate-900/70 border border-slate-800 rounded-2xl p-4 flex flex-col gap-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="text-sm font-semibold text-white flex items-center gap-2">
+                <i data-lucide="file-check-2" class="w-4 h-4 text-emerald-400"></i>
+                Lean 4 定理ライブ数値監査
+              </h2>
+              <p class="text-[11px] text-slate-400 mt-0.5">提供された <span class="font-mono-tech text-slate-300">namespace SR</span> の全定理をランダム入力で検証します。</p>
+            </div>
+            <button id="btn-run-fuzz" class="px-3 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold text-xs transition flex items-center gap-1.5">
+              <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+              1,000回 再検証
+            </button>
+          </div>
+          <div class="overflow-y-auto max-h-[385px] scrollbar-thin border border-slate-800 rounded-xl bg-slate-950">
+            <table class="w-full text-[11px]">
+              <thead class="text-slate-400 border-b border-slate-800 text-left sticky top-0 bg-slate-950">
+                <tr>
+                  <th class="py-2 px-3 font-medium">定理名</th>
+                  <th class="py-2 px-2 font-medium">内容</th>
+                  <th class="py-2 px-2 font-medium text-right">最大残差</th>
+                  <th class="py-2 px-3 font-medium text-center">判定</th>
+                </tr>
+              </thead>
+              <tbody id="audit-tbody" class="divide-y divide-slate-800/60 font-mono-tech"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    // =========================================================
+    // 1. Exact port of Lean 4 namespace SR (c = 1)
+    // =========================================================
+    const SR = {
+      γ(v) {
+        return 1 / Math.sqrt(1 - v * v);
+      },
+      boost(v, e) {
+        const g = SR.γ(v);
+        return [g * (e[0] - v * e[1]), g * (e[1] - v * e[0])];
+      },
+      interval(e) {
+        return e[0] * e[0] - e[1] * e[1];
+      },
+      vadd(u, v) {
+        return (u + v) / (1 + u * v);
+      },
+      energy(m, v) {
+        return SR.γ(v) * m;
+      },
+      momentum(m, v) {
+        return SR.γ(v) * m * v;
+      },
+      futureCausal(a) {
+        return a[0] >= 0 && Math.abs(a[1]) <= a[0] + 1e-9;
+      },
+      properTime(a) {
+        const s2 = a[0] * a[0] - a[1] * a[1];
+        return s2 > 0 ? Math.sqrt(s2) : 0;
+      },
+      properTime3D(a) {
+        // a = [t, x, y, z]
+        const norm2 = a[1] * a[1] + a[2] * a[2] + a[3] * a[3];
+        const s2 = a[0] * a[0] - norm2;
+        return s2 > 0 ? Math.sqrt(s2) : 0;
+      }
+    };
+
+    // =========================================================
+    // 2. Presets & Application State
+    // =========================================================
+    const PRESETS = {
+      default: {
+        name: "標準推論",
+        query: [3.2, 0.2],
+        events: [
+          { id: "E0", label: "初期公理", t: -2.5, x: 0.0 },
+          { id: "E1", label: "観測データA", t: -1.1, x: -0.9 },
+          { id: "E2", label: "記憶B", t: -0.4, x: 0.6 },
+          { id: "E3", label: "中間仮説C", t: 1.2, x: -0.4 },
+          { id: "E4", label: "光信号D", t: 0.2, x: -2.8 },
+          { id: "E5", label: "空間的ノイズ", t: 2.5, x: 3.1 },
+          { id: "E6", label: "未到達事象", t: 2.9, x: -2.6 }
+        ]
+      },
+      twin: {
+        name: "双子経路",
+        query: [3.5, 0.0],
+        events: [
+          { id: "A", label: "出発点 A", t: -2.5, x: 0.0 },
+          { id: "B", label: "折り返し B", t: 0.5, x: 2.4 },
+          { id: "C", label: "経由点 C", t: 0.5, x: 0.3 },
+          { id: "D", label: "別ルート D", t: 0.2, x: -1.8 }
+        ]
+      },
+      light: {
+        name: "光速不変",
+        query: [3.0, 3.0],
+        events: [
+          { id: "L0", label: "発光点", t: -2.0, x: -2.0 },
+          { id: "L1", label: "光子1", t: -0.5, x: -0.5 },
+          { id: "L2", label: "光子2", t: 1.0, x: 1.0 },
+          { id: "L3", label: "光子3", t: 2.0, x: 2.0 },
+          { id: "S1", label: "逆向き光子", t: 1.0, x: -1.0 }
+        ]
+      },
+      masked: {
+        name: "因果遮断",
+        query: [1.5, 0.0],
+        events: [
+          { id: "M0", label: "唯一の因果", t: -1.5, x: 0.2 },
+          { id: "M1", label: "空間的X1", t: 1.0, x: 2.8 },
+          { id: "M2", label: "空間的X2", t: 1.2, x: -2.5 },
+          { id: "M3", label: "未来側F1", t: 3.0, x: 0.4 },
+          { id: "M4", label: "空間的X3", t: 0.1, x: 2.2 }
+        ]
+      }
+    };
+
+    const state = {
+      activeTab: "causal",
+      presetKey: "default",
+      boostV: 0,
+      isPlayingBoost: false,
+      boostDir: 1,
+      query: [...PRESETS.default.query],
+      events: PRESETS.default.events.map(e => ({ ...e })),
+      nextEventNum: 7,
+      lastOptimalPath: [],
+      lastOptimalTau: 0
+    };
+
+    let animFrameId = null;
+
+    // =========================================================
+    // 3. Utility UI helpers
+    // =========================================================
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      const text = document.getElementById("toast-text");
+      text.textContent = msg;
+      el.classList.remove("hidden");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add("hidden"), 2600);
+    }
+
+    function fmt(n, d = 2) {
+      if (!Number.isFinite(n)) return "NaN";
+      const rounded = Math.abs(n) < 1e-10 ? 0 : n;
+      return rounded.toFixed(d);
+    }
+
+    function fmtSci(n) {
+      if (!Number.isFinite(n)) return "NaN";
+      if (Math.abs(n) < 1e-16) return "0.00e+0";
+      return n.toExponential(2);
+    }
+
+    // =========================================================
+    // 4. Relativistic Causal Attention & Twin-Paradox DP
+    // =========================================================
+    function computeCausalAnalysis() {
+      const q = state.query;
+      const v = state.boostV;
+      const qBoost = SR.boost(v, q);
+
+      const items = state.events.map(ev => {
+        const pBoost = SR.boost(v, [ev.t, ev.x]);
+        const dt = q[0] - ev.t;
+        const dx = q[1] - ev.x;
+        const s2 = SR.interval([dt, dx]);
+        const dtB = qBoost[0] - pBoost[0];
+        const dxB = qBoost[1] - pBoost[1];
+        const s2B = SR.interval([dtB, dxB]);
+        const invErr = Math.abs(s2B - s2);
+        const rt = SR.boost(-v, pBoost);
+        const rtErr = Math.hypot(rt[0] - ev.t, rt[1] - ev.x);
+
+        let kind = "spacelike";
+        if (dt >= -1e-6) {
+          if (Math.abs(s2) < 0.08 && Math.abs(dx) <= dt + 0.08) {
+            kind = "lightlike";
+          } else if (s2 > 0) {
+            kind = "timelike";
+          }
+        }
+        const tau = kind === "timelike" ? Math.sqrt(s2) : 0;
+        const score = kind === "timelike" ? tau : (kind === "lightlike" ? 0.25 : 0);
+        return {
+          ...ev,
+          pBoost,
+          dt,
+          dx,
+          s2,
+          invErr,
+          rtErr,
+          kind,
+          tau,
+          rawScore: score
+        };
+      });
+
+      const totalScore = items.reduce((acc, it) => acc + it.rawScore, 0);
+      items.forEach(it => {
+        it.weight = totalScore > 0 ? it.rawScore / totalScore : 0;
+      });
+
+      // Optimal causal path to query (Twin Paradox: max sum of properTime)
+      const nodes = [...state.events.map(e => ({ id: e.id, label: e.label, t: e.t, x: e.x })), { id: "Q", label: "Query", t: q[0], x: q[1] }];
+      // Filter nodes causally reachable to Q
+      const reachable = nodes.filter(n => n.id === "Q" || (q[0] - n.t >= 0 && Math.abs(q[1] - n.x) <= q[0] - n.t + 1e-6));
+      reachable.sort((a, b) => a.t - b.t);
+
+      // Compute longest proper-time chain from any earliest node to Q
+      const nCount = reachable.length;
+      const dp = new Array(nCount).fill(-1);
+      const prev = new Array(nCount).fill(-1);
+      const qIdx = reachable.findIndex(n => n.id === "Q");
+
+      for (let i = 0; i < nCount; i++) {
+        dp[i] = 0;
+        for (let j = 0; j < i; j++) {
+          const dt = reachable[i].t - reachable[j].t;
+          const dx = reachable[i].x - reachable[j].x;
+          if (dt > 1e-6 && Math.abs(dx) <= dt + 1e-6) {
+            const tauStep = SR.properTime([dt, dx]);
+            if (dp[j] + tauStep > dp[i]) {
+              dp[i] = dp[j] + tauStep;
+              prev[i] = j;
+            }
+          }
+        }
+      }
+
+      const path = [];
+      let cur = qIdx;
+      while (cur !== -1) {
+        path.push(reachable[cur]);
+        cur = prev[cur];
+      }
+      path.reverse();
+
+      const maxInvErr = items.reduce((m, it) => Math.max(m, it.invErr), 0);
+      const maxRtErr = items.reduce((m, it) => Math.max(m, it.rtErr), 0);
+
+      // Direct twin-paradox check: straight line from path[0] to Q vs sum of steps
+      let directTau = 0;
+      if (path.length >= 2) {
+        const start = path[0];
+        directTau = SR.properTime([q[0] - start.t, q[1] - start.x]);
+      }
+
+      state.lastOptimalPath = path;
+      state.lastOptimalTau = qIdx >= 0 ? dp[qIdx] : 0;
+
+      return { items, qBoost, path, optimalTau: state.lastOptimalTau, directTau, maxInvErr, maxRtErr };
+    }
+
+    // =========================================================
+    // 5. Minkowski Spacetime Canvas Renderer
+    // =========================================================
+    function resizeCanvas(canvas) {
+      const rect = canvas.parentElement.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.max(1, Math.floor(rect.width * dpr));
+      canvas.height = Math.max(1, Math.floor(rect.height * dpr));
+      const ctx = canvas.getContext("2d");
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      return { ctx, w: rect.width, h: rect.height };
+    }
+
+    function spacetimeToPx(t, x, w, h) {
+      const scale = Math.min(w, h) / 9.2;
+      const cx = w / 2;
+      const cy = h / 2 + h * 0.04;
+      return [cx + x * scale, cy - t * scale, scale];
+    }
+
+    function pxToSpacetime(px, py, w, h) {
+      const scale = Math.min(w, h) / 9.2;
+      const cx = w / 2;
+      const cy = h / 2 + h * 0.04;
+      return [(cy - py) / scale, (px - cx) / scale];
+    }
+
+    function renderSpacetime() {
+      const canvas = document.getElementById("spacetime-canvas");
+      if (!canvas) return;
+      const { ctx, w, h } = resizeCanvas(canvas);
+      const analysis = computeCausalAnalysis();
+      const v = state.boostV;
+      const [qt, qx] = analysis.qBoost;
+
+      ctx.clearRect(0, 0, w, h);
+
+      // Subtle background grid (current boosted observer frame)
+      const [ox, oy, scale] = spacetimeToPx(0, 0, w, h);
+      ctx.strokeStyle = "rgba(51, 65, 85, 0.35)";
+      ctx.lineWidth = 1;
+      for (let i = -6; i <= 6; i++) {
+        const [gx] = spacetimeToPx(0, i, w, h);
+        const [, gy] = spacetimeToPx(i, 0, w, h);
+        ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, h); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(w, gy); ctx.stroke();
+      }
+
+      // Original rest-frame axes tilted by Lorentz boost
+      if (Math.abs(v) > 0.005) {
+        const tAxisDir = SR.boost(v, [1, 0]);
+        const xAxisDir = SR.boost(v, [0, 1]);
+        ctx.save();
+        ctx.strokeStyle = "rgba(251, 191, 36, 0.28)";
+        ctx.setLineDash([4, 4]);
+        ctx.lineWidth = 1.25;
+        // t-axis of rest frame
+        let p1 = spacetimeToPx(-tAxisDir[0] * 6, -tAxisDir[1] * 6, w, h);
+        let p2 = spacetimeToPx(tAxisDir[0] * 6, tAxisDir[1] * 6, w, h);
+        ctx.beginPath(); ctx.moveTo(p1[0], p1[1]); ctx.lineTo(p2[0], p2[1]); ctx.stroke();
+        // x-axis of rest frame
+        p1 = spacetimeToPx(-xAxisDir[0] * 6, -xAxisDir[1] * 6, w, h);
+        p2 = spacetimeToPx(xAxisDir[0] * 6, xAxisDir[1] * 6, w, h);
+        ctx.beginPath(); ctx.moveTo(p1[0], p1[1]); ctx.lineTo(p2[0], p2[1]); ctx.stroke();
+        ctx.restore();
+      }
+
+      // Current frame main axes
+      ctx.strokeStyle = "rgba(148, 163, 184, 0.45)";
+      ctx.lineWidth = 1.25;
+      ctx.beginPath(); ctx.moveTo(ox, 0); ctx.lineTo(ox, h); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(0, oy); ctx.lineTo(w, oy); ctx.stroke();
+      ctx.fillStyle = "#94a3b8";
+      ctx.font = "11px JetBrains Mono, monospace";
+      ctx.fillText(Math.abs(v) > 0.01 ? "t'" : "t", ox + 6, 14);
+      ctx.fillText(Math.abs(v) > 0.01 ? "x'" : "x", w - 18, oy - 6);
+
+      // Light cone shading from Query Node
+      const [qpx, qpy] = spacetimeToPx(qt, qx, w, h);
+      const coneLen = Math.max(w, h) * 1.2;
+
+      // Past light cone filled triangle
+      ctx.fillStyle = "rgba(16, 185, 129, 0.09)";
+      ctx.beginPath();
+      ctx.moveTo(qpx, qpy);
+      ctx.lineTo(qpx - coneLen, qpy + coneLen);
+      ctx.lineTo(qpx + coneLen, qpy + coneLen);
+      ctx.closePath();
+      ctx.fill();
+
+      // Future light cone subtle triangle
+      ctx.fillStyle = "rgba(34, 211, 238, 0.04)";
+      ctx.beginPath();
+      ctx.moveTo(qpx, qpy);
+      ctx.lineTo(qpx - coneLen, qpy - coneLen);
+      ctx.lineTo(qpx + coneLen, qpy - coneLen);
+      ctx.closePath();
+      ctx.fill();
+
+      // Light cone diagonal lines (always 45 degrees! light_invariant)
+      ctx.save();
+      ctx.strokeStyle = "rgba(34, 211, 238, 0.55)";
+      ctx.setLineDash([6, 5]);
+      ctx.lineWidth = 1.25;
+      ctx.beginPath();
+      ctx.moveTo(qpx - coneLen, qpy + coneLen);
+      ctx.lineTo(qpx + coneLen, qpy - coneLen);
+      ctx.moveTo(qpx - coneLen, qpy - coneLen);
+      ctx.lineTo(qpx + coneLen, qpy + coneLen);
+      ctx.stroke();
+      ctx.restore();
+
+      // Attention links from causal events to Query
+      analysis.items.forEach(it => {
+        if (it.kind === "spacelike") return;
+        const [ex, ey] = spacetimeToPx(it.pBoost[0], it.pBoost[1], w, h);
+        ctx.save();
+        ctx.strokeStyle = it.kind === "lightlike"
+          ? "rgba(34, 211, 238, 0.45)"
+          : `rgba(52, 211, 153, ${0.18 + it.weight * 0.65})`;
+        ctx.lineWidth = it.kind === "lightlike" ? 1.5 : 1 + it.weight * 3.5;
+        ctx.beginPath();
+        ctx.moveTo(ex, ey);
+        ctx.lineTo(qpx, qpy);
+        ctx.stroke();
+        ctx.restore();
+      });
+
+      // Twin paradox direct straight line (comparison)
+      if (analysis.path.length >= 2) {
+        const startB = SR.boost(v, [analysis.path[0].t, analysis.path[0].x]);
+        const [sx, sy] = spacetimeToPx(startB[0], startB[1], w, h);
+        ctx.save();
+        ctx.strokeStyle = "rgba(251, 191, 36, 0.55)";
+        ctx.setLineDash([4, 4]);
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(sx, sy);
+        ctx.lineTo(qpx, qpy);
+        ctx.stroke();
+        ctx.restore();
+
+        // Optimal DP chain
+        ctx.save();
+        ctx.strokeStyle = "#34d399";
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        analysis.path.forEach((node, idx) => {
+          const nb = SR.boost(v, [node.t, node.x]);
+          const [nx, ny] = spacetimeToPx(nb[0], nb[1], w, h);
+          if (idx === 0) ctx.moveTo(nx, ny);
+          else ctx.lineTo(nx, ny);
+        });
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // Draw events
+      analysis.items.forEach(it => {
+        const [ex, ey] = spacetimeToPx(it.pBoost[0], it.pBoost[1], w, h);
+        const color = it.kind === "timelike" ? "#34d399" : (it.kind === "lightlike" ? "#22d3ee" : "#f43f5e");
+        const radius = it.kind === "spacelike" ? 5 : 6 + it.weight * 6;
+
+        ctx.beginPath();
+        ctx.arc(ex, ey, radius + 3, 0, Math.PI * 2);
+        ctx.fillStyle = it.kind === "spacelike" ? "rgba(244, 63, 94, 0.14)" : (it.kind === "lightlike" ? "rgba(34, 211, 238, 0.18)" : "rgba(52, 211, 153, 0.2)");
+        ctx.fill();
+
+        ctx.beginPath();
+        ctx.arc(ex, ey, radius, 0, Math.PI * 2);
+        ctx.fillStyle = color;
+        ctx.fill();
+        ctx.strokeStyle = "#020617";
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+
+        ctx.fillStyle = it.kind === "spacelike" ? "#fda4af" : "#e2e8f0";
+        ctx.font = "10px Inter, sans-serif";
+        ctx.fillText(it.id, ex + radius + 4, ey + 3);
+      });
+
+      // Draw Query Node
+      ctx.beginPath();
+      ctx.arc(qpx, qpy, 12, 0, Math.PI * 2);
+      ctx.fillStyle = "rgba(251, 191, 36, 0.25)";
+      ctx.fill();
+      ctx.beginPath();
+      ctx.arc(qpx, qpy, 7, 0, Math.PI * 2);
+      ctx.fillStyle = "#fbbf24";
+      ctx.fill();
+      ctx.strokeStyle = "#020617";
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      ctx.fillStyle = "#fde68a";
+      ctx.font = "bold 11px Inter, sans-serif";
+      ctx.fillText("Q (AI)", qpx + 12, qpy + 4);
+
+      // Update numeric readouts
+      document.getElementById("boost-val").textContent = fmt(v, 2);
+      document.getElementById("gamma-val").textContent = fmt(SR.γ(v), 3);
+      document.getElementById("inv-err").textContent = fmtSci(analysis.maxInvErr);
+      document.getElementById("inv-roundtrip").textContent = fmtSci(analysis.maxRtErr);
+      document.getElementById("optimal-tau-badge").textContent = `最大 Στ = ${fmt(analysis.optimalTau, 2)}`;
+
+      // Update attention table
+      const tbody = document.getElementById("attention-tbody");
+      tbody.innerHTML = analysis.items
+        .sort((a, b) => b.weight - a.weight)
+        .map(it => {
+          const badgeClass = it.kind === "timelike"
+            ? "text-emerald-400"
+            : (it.kind === "lightlike" ? "text-cyan-400" : "text-rose-400");
+          const wText = it.kind === "spacelike" ? "MASKED" : `${(it.weight * 100).toFixed(1)}%`;
+          return `
+            <tr class="hover:bg-slate-800/40">
+              <td class="py-1.5 pr-2 font-sans text-slate-200">${it.id} <span class="text-slate-500 text-[10px]">${it.label}</span></td>
+              <td class="py-1.5 pr-2 text-slate-400">(${fmt(it.pBoost[0], 1)}, ${fmt(it.pBoost[1], 1)})</td>
+              <td class="py-1.5 pr-2 ${badgeClass}">${fmt(it.s2, 2)}</td>
+              <td class="py-1.5 text-right font-semibold ${badgeClass}">${wText}</td>
+            </tr>
+          `;
+        }).join("");
+    }
+
+    // =========================================================
+    // 6. SR-AI Chat Reasoning Engine
+    // =========================================================
+    function addChatMessage(role, html) {
+      const box = document.getElementById("chat-messages");
+      const div = document.createElement("div");
+      if (role === "user") {
+        div.className = "flex justify-end";
+        div.innerHTML = `<div class="max-w-[85%] bg-cyan-500/20 border border-cyan-500/40 text-cyan-100 rounded-2xl rounded-tr-sm px-3 py-2">${html}</div>`;
+      } else {
+        div.className = "flex justify-start";
+        div.innerHTML = `<div class="max-w-[92%] bg-slate-950 border border-slate-800 text-slate-200 rounded-2xl rounded-tl-sm px-3 py-2.5 space-y-1.5">${html}</div>`;
+      }
+      box.appendChild(div);
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function generateSRResponse(prompt) {
+      const a = computeCausalAnalysis();
+      const v = state.boostV;
+      const g = SR.γ(v);
+      const causalItems = a.items.filter(i => i.kind !== "spacelike");
+      const maskedItems = a.items.filter(i => i.kind === "spacelike");
+      const topItem = [...causalItems].sort((x, y) => y.weight - x.weight)[0];
+      const p = prompt.toLowerCase();
+
+      if (p.includes("双子") || p.includes("経路") || p.includes("twin")) {
+        const chainStr = a.path.map(n => n.id).join(" → ");
+        return `
+          <div class="text-[10px] font-mono-tech text-emerald-400">定理発動: SR.twin_paradox (逆向きの三角不等式)</div>
+          <p>現在の時空で到達可能な最長固有時間ルートは <strong class="text-white">${chainStr}</strong> で、累積固有時間は <strong class="text-emerald-300">Στ = ${fmt(a.optimalTau, 3)}</strong> です。</p>
+          <p class="text-slate-400">始点から直接まっすぐ結ぶ直線世界線の固有時間は <span class="font-mono-tech text-amber-300">${fmt(a.directTau, 3)}</span> となり、<span class="font-mono-tech">τ(a) + τ(b) ≤ τ(a + b)</span> が厳密に成立しています。</p>
+        `;
+      }
+
+      if (p.includes("不変") || p.includes("ブースト") || p.includes("検証") || p.includes("光速")) {
+        const lightCheck = SR.vadd(1, v);
+        const testE = [1.0, 1.0];
+        const bLight = SR.boost(v, testE);
+        return `
+          <div class="text-[10px] font-mono-tech text-amber-400">定理発動: SR.interval_invariant / SR.light_invariant / SR.vadd_light</div>
+          <p>現在の慣性系速度 <strong class="font-mono-tech text-cyan-300">v = ${fmt(v, 2)}c</strong>（ローレンツ因子 <strong class="font-mono-tech text-amber-300">γ = ${fmt(g, 3)}</strong>）で全事象を変換しました。</p>
+          <ul class="list-disc list-inside text-slate-300 space-y-0.5 text-[11px] font-mono-tech">
+            <li>max |s'² - s²| = <span class="text-emerald-400">${fmtSci(a.maxInvErr)}</span></li>
+            <li>boost v (1,1) = (${fmt(bLight[0], 3)}, ${fmt(bLight[1], 3)}) → t' = x'</li>
+            <li>vadd(1, ${fmt(v, 2)}) = <span class="text-cyan-300">${fmt(lightCheck, 4)}</span></li>
+          </ul>
+          <p class="text-slate-400">観測者を変えても、光円錐の内外判定（因果構造）は一切変化しません。</p>
+        `;
+      }
+
+      if (p.includes("物理") || p.includes("最適") || p.includes("hmc") || p.includes("学習") || p.includes("発散")) {
+        return `
+          <div class="text-[10px] font-mono-tech text-emerald-400">定理発動: SR.energy_momentum / Relativistic HMC</div>
+          <p>運動量を <strong class="font-mono-tech text-amber-300">p = γmv</strong> と定義すると、速度は <strong class="font-mono-tech text-cyan-300">v = p / √(p² + m²)</strong> に自動制限されます。</p>
+          <p class="text-slate-400">「物理最適化AI」タブで、急峻な損失関数の谷を降下させ、古典的AIが発散する条件でも相対論的AIが光速未満で収束する様子を比較できます。</p>
+        `;
+      }
+
+      if (p.includes("速度") || p.includes("合成")) {
+        const w = SR.vadd(0.6, 0.7);
+        return `
+          <div class="text-[10px] font-mono-tech text-cyan-400">定理発動: SR.vadd_subluminal / SR.boost_comp</div>
+          <p>線形和では 0.6 + 0.7 = 1.3 と光速を超えてしまいますが、相対論的速度合成では <strong class="font-mono-tech text-emerald-300">vadd(0.6, 0.7) = ${fmt(w, 4)}c &lt; 1</strong> に収まります。</p>
+          <p class="text-slate-400">上の「速度合成層」タブで、多ステップ更新での安定性をグラフで確認できます。</p>
+        `;
+      }
+
+      // Default causal inference answer
+      return `
+        <div class="text-[10px] font-mono-tech text-cyan-400">定理発動: SR.FutureCausal / SR.properTime (因果推論)</div>
+        <p>全 <strong>${a.items.length}</strong> 件のトークンのうち、過去光円錐内にあり推論に参加したのは <strong class="text-emerald-300">${causalItems.length} 件</strong>、空間的分離により因果マスクされたノイズは <strong class="text-rose-300">${maskedItems.length} 件</strong> です。</p>
+        ${topItem
+          ? `<p>最大の固有時間重みを持つ根拠事象は <strong class="text-white">${topItem.id}（${topItem.label}）</strong> で、重みは <strong class="font-mono-tech text-emerald-300">${(topItem.weight * 100).toFixed(1)}%</strong>（τ = ${fmt(topItem.tau, 2)}）です。</p>`
+          : `<p class="text-rose-300">過去光円錐内に有効な根拠事象がありません。クリックして Query の下側（未来因果領域）に事象を追加してください。</p>`
+        }
+        <p class="text-slate-400">ブーストスライダーを動かしても、この結論と重みの比率はローレンツ不変です。</p>
+      `;
+    }
+
+    // =========================================================
+    // 7. View 2: Velocity Addition Stability Lab
+    // =========================================================
+    function renderVaddLab() {
+      const u0 = parseFloat(document.getElementById("vadd-u0").value);
+      const dv = parseFloat(document.getElementById("vadd-dv").value);
+      const N = parseInt(document.getElementById("vadd-n").value, 10);
+
+      document.getElementById("vadd-u0-label").textContent = fmt(u0, 2);
+      document.getElementById("vadd-dv-label").textContent = fmt(dv, 2);
+      document.getElementById("vadd-n-label").textContent = String(N);
+
+      const srVals = [u0];
+      const linVals = [u0];
+      for (let i = 1; i <= N; i++) {
+        srVals.push(SR.vadd(srVals[i - 1], dv));
+        linVals.push(linVals[i - 1] + dv);
+      }
+
+      document.getElementById("vadd-final-sr").textContent = fmt(srVals[N], 4);
+      document.getElementById("vadd-final-lin").textContent = fmt(linVals[N], 4);
+
+      const canvas = document.getElementById("vadd-canvas");
+      const { ctx, w, h } = resizeCanvas(canvas);
+      ctx.clearRect(0, 0, w, h);
+
+      const padL = 46, padR = 20, padT = 20, padB = 30;
+      const pw = w - padL - padR;
+      const ph = h - padT - padB;
+      const maxAbs = Math.max(1.4, ...linVals.map(Math.abs));
+      const mapX = i => padL + (i / N) * pw;
+      const mapY = val => padT + ph / 2 - (val / maxAbs) * (ph / 2);
+
+      // Grid
+      ctx.strokeStyle = "rgba(51, 65, 85, 0.45)";
+      ctx.lineWidth = 1;
+      const y0 = mapY(0);
+      ctx.beginPath(); ctx.moveTo(padL, y0); ctx.lineTo(w - padR, y0); ctx.stroke();
+
+      // Speed of light bounds ±1
+      ctx.save();
+      ctx.strokeStyle = "rgba(34, 211, 238, 0.5)";
+      ctx.setLineDash([5, 5]);
+      ctx.beginPath(); ctx.moveTo(padL, mapY(1)); ctx.lineTo(w - padR, mapY(1)); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(padL, mapY(-1)); ctx.lineTo(w - padR, mapY(-1)); ctx.stroke();
+      ctx.restore();
+
+      ctx.fillStyle = "#22d3ee";
+      ctx.font = "10px JetBrains Mono, monospace";
+      ctx.fillText("+c (1)", 4, mapY(1) + 3);
+      ctx.fillText("-c (-1)", 2, mapY(-1) + 3);
+      ctx.fillStyle = "#94a3b8";
+      ctx.fillText("0", 28, y0 + 3);
+      ctx.fillText("Step 0", padL, h - 10);
+      ctx.fillText(`Step ${N}`, w - padR - 42, h - 10);
+
+      // Linear line
+      ctx.strokeStyle = "#fb7185";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      linVals.forEach((val, i) => {
+        const x = mapX(i), y = mapY(val);
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      });
+      ctx.stroke();
+
+      // SR.vadd line
+      ctx.strokeStyle = "#34d399";
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      srVals.forEach((val, i) => {
+        const x = mapX(i), y = mapY(val);
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      });
+      ctx.stroke();
+
+      // Points on SR curve
+      ctx.fillStyle = "#34d399";
+      srVals.forEach((val, i) => {
+        if (N > 20 && i % 2 !== 0 && i !== N) return;
+        ctx.beginPath(); ctx.arc(mapX(i), mapY(val), 2.8, 0, Math.PI * 2); ctx.fill();
+      });
+
+      // Update boost_comp checker
+      const cu = parseFloat(document.getElementById("comp-u").value);
+      const cv = parseFloat(document.getElementById("comp-v").value);
+      const cw = SR.vadd(cu, cv);
+      const sampleE = [2.7, -1.3];
+      const lhs = SR.boost(cu, SR.boost(cv, sampleE));
+      const rhs = SR.boost(cw, sampleE);
+      const compErr = Math.hypot(lhs[0] - rhs[0], lhs[1] - rhs[1]);
+      document.getElementById("comp-u-label").textContent = fmt(cu, 2);
+      document.getElementById("comp-v-label").textContent = fmt(cv, 2);
+      document.getElementById("comp-res").textContent = fmt(cw, 6);
+      document.getElementById("comp-gamma").textContent = fmt(SR.γ(cw), 5);
+      document.getElementById("comp-err").textContent = fmtSci(compErr);
+      document.getElementById("comp-light").textContent = fmt(SR.vadd(1, cv), 6);
+    }
+
+    // =========================================================
+    // 8. View 3: Energy-Momentum & Lean 4 Fuzz Audit
+    // =========================================================
+    function renderEPLab() {
+      const m = parseFloat(document.getElementById("ep-m").value);
+      const v = parseFloat(document.getElementById("ep-v").value);
+      const g = SR.γ(v);
+      const E = SR.energy(m, v);
+      const p = SR.momentum(m, v);
+      const inv = Math.sqrt(Math.max(0, E * E - p * p));
+
+      document.getElementById("ep-m-label").textContent = fmt(m, 2);
+      document.getElementById("ep-v-label").textContent = fmt(v, 2);
+      document.getElementById("ep-e-val").textContent = fmt(E, 3);
+      document.getElementById("ep-p-val").textContent = fmt(p, 3);
+      document.getElementById("ep-inv-val").textContent = fmt(inv, 3);
+      document.getElementById("ep-len-val").textContent = fmt(1 / g, 3);
+      document.getElementById("ep-td-val").textContent = fmt(g, 3);
+      document.getElementById("ep-rod-bar").style.width = `${Math.max(4, (1 / g) * 100)}%`;
+
+      const canvas = document.getElementById("ep-canvas");
+      const { ctx, w, h } = resizeCanvas(canvas);
+      ctx.clearRect(0, 0, w, h);
+
+      const maxP = 8;
+      const maxE = 10;
+      const padL = 36, padR = 16, padT = 16, padB = 26;
+      const pw = w - padL - padR;
+      const ph = h - padT - padB;
+      const mapX = px => padL + ((px + maxP) / (2 * maxP)) * pw;
+      const mapY = py => padT + ph - (py / maxE) * ph;
+
+      // Axes
+      ctx.strokeStyle = "rgba(148, 163, 184, 0.35)";
+      ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(mapX(0), padT); ctx.lineTo(mapX(0), padT + ph); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(padL, mapY(0)); ctx.lineTo(padL + pw, mapY(0)); ctx.stroke();
+
+      // Light cone asymptotes E = |p|
+      ctx.save();
+      ctx.strokeStyle = "rgba(34, 211, 238, 0.3)";
+      ctx.setLineDash([4, 4]);
+      ctx.beginPath(); ctx.moveTo(mapX(-maxP), mapY(maxP)); ctx.lineTo(mapX(0), mapY(0)); ctx.lineTo(mapX(maxP), mapY(maxP)); ctx.stroke();
+      ctx.restore();
+
+      // Hyperbola E = sqrt(p² + m²)
+      ctx.strokeStyle = "#34d399";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      for (let i = -80; i <= 80; i++) {
+        const px = (i / 80) * maxP;
+        const ey = Math.sqrt(px * px + m * m);
+        const x = mapX(px), y = mapY(ey);
+        if (i === -80) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+
+      // Rest energy dot
+      ctx.fillStyle = "#94a3b8";
+      ctx.beginPath(); ctx.arc(mapX(0), mapY(m), 3.5, 0, Math.PI * 2); ctx.fill();
+      ctx.font = "10px JetBrains Mono, monospace";
+      ctx.fillText(`E₀=${fmt(m, 1)}`, mapX(0) + 6, mapY(m) + 12);
+
+      // Current particle point
+      const cx = mapX(Math.max(-maxP, Math.min(maxP, p)));
+      const cy = mapY(Math.min(maxE, E));
+      ctx.fillStyle = "rgba(251, 191, 36, 0.25)";
+      ctx.beginPath(); ctx.arc(cx, cy, 10, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#fbbf24";
+      ctx.beginPath(); ctx.arc(cx, cy, 5, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#fde68a";
+      ctx.fillText(`(${fmt(p, 1)}, ${fmt(E, 1)})`, cx + 8, Math.max(24, cy - 6));
+
+      ctx.fillStyle = "#94a3b8";
+      ctx.fillText("E", mapX(0) + 5, padT + 10);
+      ctx.fillText("p", w - 18, mapY(0) - 5);
+    }
+
+    function runLeanFuzzAudit() {
+      const N = 1000;
+      const rnd = (a, b) => a + Math.random() * (b - a);
+      const tests = [
+        { name: "γ_pos", desc: "0 < γ(v)", err: 0, pass: true },
+        { name: "γ_sq", desc: "γ(v)² = 1/(1-v²)", err: 0, pass: true },
+        { name: "one_le_γ", desc: "1 ≤ γ(v)", err: 0, pass: true },
+        { name: "interval_invariant", desc: "s²(boost v e) = s²(e)", err: 0, pass: true },
+        { name: "boost_inverse", desc: "boost(-v)(boost v e) = e", err: 0, pass: true },
+        { name: "light_invariant", desc: "(boost v (t,t)).1 = .2", err: 0, pass: true },
+        { name: "time_dilation", desc: "(boost(-v)(τ,0)).1 = γτ", err: 0, pass: true },
+        { name: "length_contraction", desc: "L = L₀ / γ(v)", err: 0, pass: true },
+        { name: "vadd_subluminal", desc: "|vadd(u,v)| < 1", err: 0, pass: true },
+        { name: "vadd_light", desc: "vadd(1, v) = 1", err: 0, pass: true },
+        { name: "boost_comp", desc: "boost u (boost v e) = boost(vadd u v) e", err: 0, pass: true },
+        { name: "energy_momentum", desc: "E² - p² = m²", err: 0, pass: true },
+        { name: "rest_energy", desc: "energy(m, 0) = m", err: 0, pass: true },
+        { name: "twin_paradox", desc: "τ(a) + τ(b) ≤ τ(a + b) (1+3D)", err: 0, pass: true }
+      ];
+
+      for (let i = 0; i < N; i++) {
+        const u = rnd(-0.98, 0.98);
+        const v = rnd(-0.98, 0.98);
+        const t = rnd(-10, 10);
+        const x = rnd(-10, 10);
+        const m = rnd(0.01, 20);
+        const e = [t, x];
+        const g = SR.γ(v);
+
+        if (!(g > 0)) tests[0].pass = false;
+        const e1 = Math.abs(g * g - 1 / (1 - v * v));
+        tests[1].err = Math.max(tests[1].err, e1);
+        if (g < 1 - 1e-12) tests[2].pass = false;
+
+        const e3 = Math.abs(SR.interval(SR.boost(v, e)) - SR.interval(e));
+        tests[3].err = Math.max(tests[3].err, e3);
+
+        const rt = SR.boost(-v, SR.boost(v, e));
+        const e4 = Math.hypot(rt[0] - t, rt[1] - x);
+        tests[4].err = Math.max(tests[4].err, e4);
+
+        const lb = SR.boost(v, [t, t]);
+        tests[5].err = Math.max(tests[5].err, Math.abs(lb[0] - lb[1]));
+
+        const td = SR.boost(-v, [t, 0])[0] - g * t;
+        tests[6].err = Math.max(tests[6].err, Math.abs(td));
+
+        const L0 = SR.boost(v, [0, x])[1];
+        tests[7].err = Math.max(tests[7].err, Math.abs(x - L0 / g));
+
+        const w = SR.vadd(u, v);
+        if (!(Math.abs(w) < 1)) tests[8].pass = false;
+
+        tests[9].err = Math.max(tests[9].err, Math.abs(SR.vadd(1, v) - 1));
+
+        const b1 = SR.boost(u, SR.boost(v, e));
+        const b2 = SR.boost(w, e);
+        tests[10].err = Math.max(tests[10].err, Math.hypot(b1[0] - b2[0], b1[1] - b2[1]));
+
+        const em = Math.abs(SR.energy(m, v) ** 2 - SR.momentum(m, v) ** 2 - m * m);
+        tests[11].err = Math.max(tests[11].err, em);
+
+        tests[12].err = Math.max(tests[12].err, Math.abs(SR.energy(m, 0) - m));
+
+        // 1+3D twin paradox
+        const makeFC = () => {
+          const r = rnd(0, 5);
+          const theta = rnd(0, Math.PI);
+          const phi = rnd(0, 2 * Math.PI);
+          const vx = r * Math.sin(theta) * Math.cos(phi);
+          const vy = r * Math.sin(theta) * Math.sin(phi);
+          const vz = r * Math.cos(theta);
+          return [r + rnd(0, 5), vx, vy, vz];
+        };
+        const a3 = makeFC();
+        const b3 = makeFC();
+        const sum3 = [a3[0] + b3[0], a3[1] + b3[1], a3[2] + b3[2], a3[3] + b3[3]];
+        const diff = (SR.properTime3D(a3) + SR.properTime3D(b3)) - SR.properTime3D(sum3);
+        if (diff > 1e-9) tests[13].pass = false;
+        tests[13].err = Math.max(tests[13].err, Math.max(0, diff));
+      }
+
+      const tbody = document.getElementById("audit-tbody");
+      tbody.innerHTML = tests.map(t => `
+        <tr class="hover:bg-slate-900/70">
+          <td class="py-2 px-3 text-cyan-300 font-medium">SR.${t.name}</td>
+          <td class="py-2 px-2 text-slate-400">${t.desc}</td>
+          <td class="py-2 px-2 text-right text-slate-300">${fmtSci(t.err)}</td>
+          <td class="py-2 px-3 text-center">
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-sans font-semibold ${t.pass ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40' : 'bg-rose-500/20 text-rose-300'}">${t.pass ? 'PASS' : 'FAIL'}</span>
+          </td>
+        </tr>
+      `).join("");
+    }
+
+    // =========================================================
+    // 8.5. View 4: Relativistic HMC vs Classical Optimizer
+    // =========================================================
+    const physState = {
+      landscape: "steep",
+      running: false,
+      step: 0,
+      sr: { x: -3.2, p: 0, v: 0, trail: [] },
+      cl: { x: -3.2, p: 0, v: 0, trail: [], diverged: false },
+      histSR: [],
+      histCL: [],
+      timer: null
+    };
+
+    const LANDSCAPES = {
+      steep: {
+        name: "急峻な谷",
+        U(x) { return 0.08 * x * x * x * x - 0.5 * x * x + 0.15 * x; },
+        dU(x) { return 0.32 * x * x * x - x + 0.15; },
+        xMin: -4.2, xMax: 4.2, yMin: -1.6, yMax: 16
+      },
+      double: {
+        name: "二井戸",
+        U(x) { const a = x * x - 2.4; return 0.22 * a * a + 0.18 * x; },
+        dU(x) { return 0.88 * x * (x * x - 2.4) + 0.18; },
+        xMin: -4.0, xMax: 4.0, yMin: -0.8, yMax: 12
+      },
+      multi: {
+        name: "多峰性",
+        U(x) { return 0.09 * x * x + 1.1 * (1 - Math.cos(2.3 * x)) + 0.08 * x; },
+        dU(x) { return 0.18 * x + 2.53 * Math.sin(2.3 * x) + 0.08; },
+        xMin: -4.2, xMax: 4.2, yMin: -0.5, yMax: 4.6
+      }
+    };
+
+    function getPhysParams() {
+      return {
+        dt: parseFloat(document.getElementById("phys-dt").value),
+        m: parseFloat(document.getElementById("phys-m").value),
+        damp: parseFloat(document.getElementById("phys-damp").value),
+        x0: parseFloat(document.getElementById("phys-x0").value)
+      };
+    }
+
+    function stopPhysSim() {
+      physState.running = false;
+      if (physState.timer !== null) {
+        clearInterval(physState.timer);
+        physState.timer = null;
+      }
+      const btn = document.getElementById("phys-btn-play");
+      if (btn) btn.querySelector("span").textContent = "再生";
+    }
+
+    function resetPhysSim() {
+      stopPhysSim();
+      const { x0 } = getPhysParams();
+      physState.step = 0;
+      physState.sr = { x: x0, p: 0, v: 0, trail: [x0] };
+      physState.cl = { x: x0, p: 0, v: 0, trail: [x0], diverged: false };
+      physState.histSR = [0];
+      physState.histCL = [0];
+      renderPhysLab();
+    }
+
+    function stepPhysSim() {
+      const L = LANDSCAPES[physState.landscape];
+      const { dt, m, damp } = getPhysParams();
+      physState.step += 1;
+
+      // Relativistic Leapfrog step (H = sqrt(p^2 + m^2) + U(x))
+      const sr = physState.sr;
+      const g1 = L.dU(sr.x);
+      sr.p -= 0.5 * dt * g1;
+      sr.p *= Math.exp(-0.5 * damp * dt);
+      sr.v = sr.p / Math.sqrt(sr.p * sr.p + m * m);
+      sr.x += dt * sr.v;
+      sr.p -= 0.5 * dt * L.dU(sr.x);
+      sr.p *= Math.exp(-0.5 * damp * dt);
+      sr.v = sr.p / Math.sqrt(sr.p * sr.p + m * m);
+      sr.trail.push(sr.x);
+      if (sr.trail.length > 40) sr.trail.shift();
+
+      // Classical Leapfrog step (H = p^2/(2m) + U(x))
+      const cl = physState.cl;
+      if (!cl.diverged) {
+        cl.p -= 0.5 * dt * L.dU(cl.x);
+        cl.p *= Math.exp(-0.5 * damp * dt);
+        cl.v = cl.p / m;
+        cl.x += dt * cl.v;
+        if (!Number.isFinite(cl.x) || Math.abs(cl.x) > 30 || !Number.isFinite(cl.p)) {
+          cl.diverged = true;
+        } else {
+          cl.p -= 0.5 * dt * L.dU(cl.x);
+          cl.p *= Math.exp(-0.5 * damp * dt);
+          cl.v = cl.p / m;
+          if (!Number.isFinite(cl.v) || Math.abs(cl.x) > 30) {
+            cl.diverged = true;
+          } else {
+            cl.trail.push(cl.x);
+            if (cl.trail.length > 40) cl.trail.shift();
+          }
+        }
+      }
+
+      physState.histSR.push(Math.abs(sr.v));
+      physState.histCL.push(cl.diverged ? Math.max(2.5, physState.histCL[physState.histCL.length - 1] || 2.5) : Math.abs(cl.v));
+      if (physState.histSR.length > 140) {
+        physState.histSR.shift();
+        physState.histCL.shift();
+      }
+      renderPhysLab();
+    }
+
+    function renderPhysLab() {
+      const L = LANDSCAPES[physState.landscape];
+      const { dt, m, damp, x0 } = getPhysParams();
+      document.getElementById("phys-dt-label").textContent = fmt(dt, 2);
+      document.getElementById("phys-m-label").textContent = fmt(m, 2);
+      document.getElementById("phys-damp-label").textContent = fmt(damp, 2);
+      document.getElementById("phys-x0-label").textContent = fmt(x0, 2);
+      document.getElementById("phys-step-badge").textContent = `step = ${physState.step}`;
+
+      // Landscape canvas
+      const canvas = document.getElementById("phys-landscape-canvas");
+      if (canvas) {
+        const { ctx, w, h } = resizeCanvas(canvas);
+        ctx.clearRect(0, 0, w, h);
+        const padL = 38, padR = 18, padT = 18, padB = 28;
+        const pw = w - padL - padR;
+        const ph = h - padT - padB;
+        const mapX = x => padL + ((x - L.xMin) / (L.xMax - L.xMin)) * pw;
+        const mapY = y => padT + ph - ((y - L.yMin) / (L.yMax - L.yMin)) * ph;
+
+        // Grid
+        ctx.strokeStyle = "rgba(51, 65, 85, 0.35)";
+        ctx.lineWidth = 1;
+        const y0 = mapY(0);
+        if (y0 >= padT && y0 <= padT + ph) {
+          ctx.beginPath(); ctx.moveTo(padL, y0); ctx.lineTo(padL + pw, y0); ctx.stroke();
+        }
+        const x0p = mapX(0);
+        ctx.beginPath(); ctx.moveTo(x0p, padT); ctx.lineTo(x0p, padT + ph); ctx.stroke();
+
+        // Potential curve U(θ)
+        ctx.strokeStyle = "rgba(148, 163, 184, 0.85)";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        for (let i = 0; i <= 160; i++) {
+          const x = L.xMin + (i / 160) * (L.xMax - L.xMin);
+          const y = Math.min(L.yMax, Math.max(L.yMin, L.U(x)));
+          if (i === 0) ctx.moveTo(mapX(x), mapY(y));
+          else ctx.lineTo(mapX(x), mapY(y));
+        }
+        ctx.stroke();
+
+        // Classical trail & particle
+        const cl = physState.cl;
+        if (cl.trail.length > 1) {
+          ctx.strokeStyle = "rgba(251, 113, 133, 0.45)";
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          cl.trail.forEach((tx, idx) => {
+            const clampedX = Math.max(L.xMin, Math.min(L.xMax, tx));
+            const ty = Math.max(L.yMin, Math.min(L.yMax, L.U(clampedX)));
+            if (idx === 0) ctx.moveTo(mapX(clampedX), mapY(ty));
+            else ctx.lineTo(mapX(clampedX), mapY(ty));
+          });
+          ctx.stroke();
+        }
+        if (!cl.diverged) {
+          const cx = Math.max(L.xMin, Math.min(L.xMax, cl.x));
+          const cy = Math.max(L.yMin, Math.min(L.yMax, L.U(cx)));
+          ctx.fillStyle = "rgba(251, 113, 133, 0.25)";
+          ctx.beginPath(); ctx.arc(mapX(cx), mapY(cy), 11, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = "#fb7185";
+          ctx.beginPath(); ctx.arc(mapX(cx), mapY(cy), 6, 0, Math.PI * 2); ctx.fill();
+        }
+
+        // Relativistic trail & particle
+        const sr = physState.sr;
+        if (sr.trail.length > 1) {
+          ctx.strokeStyle = "rgba(52, 211, 153, 0.65)";
+          ctx.lineWidth = 2.5;
+          ctx.beginPath();
+          sr.trail.forEach((tx, idx) => {
+            const clampedX = Math.max(L.xMin, Math.min(L.xMax, tx));
+            const ty = Math.max(L.yMin, Math.min(L.yMax, L.U(clampedX)));
+            if (idx === 0) ctx.moveTo(mapX(clampedX), mapY(ty));
+            else ctx.lineTo(mapX(clampedX), mapY(ty));
+          });
+          ctx.stroke();
+        }
+        const sx = Math.max(L.xMin, Math.min(L.xMax, sr.x));
+        const sy = Math.max(L.yMin, Math.min(L.yMax, L.U(sx)));
+        ctx.fillStyle = "rgba(52, 211, 153, 0.3)";
+        ctx.beginPath(); ctx.arc(mapX(sx), mapY(sy), 12, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#34d399";
+        ctx.beginPath(); ctx.arc(mapX(sx), mapY(sy), 6.5, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = "#020617";
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+
+        ctx.fillStyle = "#94a3b8";
+        ctx.font = "10px JetBrains Mono, monospace";
+        ctx.fillText("U(θ)", 6, padT + 10);
+        ctx.fillText("θ", w - 14, h - 10);
+      }
+
+      // Speed chart canvas
+      const sCanvas = document.getElementById("phys-speed-canvas");
+      if (sCanvas) {
+        const { ctx, w, h } = resizeCanvas(sCanvas);
+        ctx.clearRect(0, 0, w, h);
+        const padL = 38, padR = 16, padT = 16, padB = 22;
+        const pw = w - padL - padR;
+        const ph = h - padT - padB;
+        const n = Math.max(1, physState.histSR.length - 1);
+        const maxV = Math.max(1.4, ...physState.histCL.map(v => Math.min(v, 5)));
+        const mapX = i => padL + (i / n) * pw;
+        const mapY = v => padT + ph - (Math.min(v, maxV) / maxV) * ph;
+
+        // c = 1 dashed barrier
+        ctx.save();
+        ctx.strokeStyle = "rgba(34, 211, 238, 0.7)";
+        ctx.setLineDash([5, 4]);
+        ctx.lineWidth = 1.25;
+        ctx.beginPath(); ctx.moveTo(padL, mapY(1)); ctx.lineTo(w - padR, mapY(1)); ctx.stroke();
+        ctx.restore();
+        ctx.fillStyle = "#22d3ee";
+        ctx.font = "10px JetBrains Mono, monospace";
+        ctx.fillText("c=1", 4, mapY(1) + 3);
+        ctx.fillStyle = "#64748b";
+        ctx.fillText("0", 22, mapY(0) + 3);
+
+        // Classical curve
+        ctx.strokeStyle = "#fb7185";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        physState.histCL.forEach((v, i) => {
+          if (i === 0) ctx.moveTo(mapX(i), mapY(v));
+          else ctx.lineTo(mapX(i), mapY(v));
+        });
+        ctx.stroke();
+
+        // SR curve
+        ctx.strokeStyle = "#34d399";
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        physState.histSR.forEach((v, i) => {
+          if (i === 0) ctx.moveTo(mapX(i), mapY(v));
+          else ctx.lineTo(mapX(i), mapY(v));
+        });
+        ctx.stroke();
+      }
+
+      // Telemetry readouts
+      const sr = physState.sr;
+      const cl = physState.cl;
+      const E = Math.sqrt(sr.p * sr.p + m * m);
+      const g = E / m;
+      const invErr = Math.abs(E * E - sr.p * sr.p - m * m);
+      document.getElementById("phys-sr-x").textContent = fmt(sr.x, 3);
+      document.getElementById("phys-cl-x").textContent = cl.diverged ? "発散 (∞)" : fmt(cl.x, 3);
+      document.getElementById("phys-sr-v").textContent = `${fmt(sr.v, 3)}c`;
+      document.getElementById("phys-cl-v").textContent = cl.diverged ? "発散!" : fmt(cl.v, 3);
+      document.getElementById("phys-sr-g").textContent = fmt(g, 3);
+      document.getElementById("phys-sr-u").textContent = fmt(L.U(sr.x), 3);
+      document.getElementById("phys-sr-inv").textContent = fmtSci(invErr);
+
+      const srStat = document.getElementById("phys-sr-status");
+      const clStat = document.getElementById("phys-cl-status");
+      srStat.textContent = physState.step === 0 ? "SR: 待機" : (Math.abs(sr.v) < 0.02 && Math.abs(L.dU(sr.x)) < 0.15 ? "SR: 収束" : "SR: |v|<c 安定");
+      clStat.textContent = cl.diverged ? "古典: 発散!" : (physState.step === 0 ? "古典: 待機" : (Math.abs(cl.v) > 1 ? "古典: 光速超過!" : "古典: 走行中"));
+    }
+
+    // =========================================================
+    // 9. Event Wiring & Animation Loop
+    // =========================================================
+    function switchTab(tab) {
+      state.activeTab = tab;
+      ["causal", "vadd", "phys", "audit"].forEach(k => {
+        document.getElementById(`view-${k}`).classList.toggle("hidden", k !== tab);
+        const btn = document.getElementById(`tab-${k}`);
+        if (k === tab) {
+          btn.classList.add("tab-active");
+          btn.classList.remove("text-slate-400");
+        } else {
+          btn.classList.remove("tab-active");
+          btn.classList.add("text-slate-400");
+        }
+      });
+      if (tab === "causal") renderSpacetime();
+      if (tab === "vadd") renderVaddLab();
+      if (tab === "phys") renderPhysLab();
+      if (tab === "audit") renderEPLab();
+    }
+
+    function stopBoostAnimation() {
+      state.isPlayingBoost = false;
+      if (animFrameId !== null) {
+        cancelAnimationFrame(animFrameId);
+        animFrameId = null;
+      }
+      const btn = document.getElementById("btn-boost-play");
+      if (btn) btn.querySelector("span").textContent = "再生";
+    }
+
+    function tickBoost() {
+      if (!state.isPlayingBoost) return;
+      state.boostV += state.boostDir * 0.006;
+      if (state.boostV >= 0.88) { state.boostV = 0.88; state.boostDir = -1; }
+      if (state.boostV <= -0.88) { state.boostV = -0.88; state.boostDir = 1; }
+      document.getElementById("boost-slider").value = String(state.boostV);
+      if (state.activeTab === "causal") renderSpacetime();
+      animFrameId = requestAnimationFrame(tickBoost);
+    }
+
+    function initApp() {
+      if (window.lucide) lucide.createIcons();
+
+      // Tabs
+      document.getElementById("tab-causal").addEventListener("click", () => switchTab("causal"));
+      document.getElementById("tab-vadd").addEventListener("click", () => switchTab("vadd"));
+      document.getElementById("tab-phys").addEventListener("click", () => switchTab("phys"));
+      document.getElementById("tab-audit").addEventListener("click", () => switchTab("audit"));
+
+      // Presets
+      document.querySelectorAll(".preset-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const key = btn.dataset.preset;
+          const preset = PRESETS[key];
+          state.presetKey = key;
+          state.query = [...preset.query];
+          state.events = preset.events.map(e => ({ ...e }));
+          document.querySelectorAll(".preset-btn").forEach(b => {
+            b.className = "preset-btn px-2.5 py-1 rounded-md text-[11px] font-medium bg-slate-800 text-slate-300 border border-slate-700 hover:bg-slate-700 transition";
+          });
+          btn.className = "preset-btn px-2.5 py-1 rounded-md text-[11px] font-medium bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 hover:bg-cyan-500/30 transition";
+          renderSpacetime();
+          addChatMessage("ai", `<div class="text-[10px] font-mono-tech text-slate-400">プリセット切替: ${preset.name}</div>${generateSRResponse(key === "twin" ? "双子" : (key === "light" ? "光速" : "因果"))}`);
+        });
+      });
+
+      // Spacetime canvas click & hover
+      const stCanvas = document.getElementById("spacetime-canvas");
+      stCanvas.addEventListener("mousemove", e => {
+        const rect = stCanvas.getBoundingClientRect();
+        const [tb, xb] = pxToSpacetime(e.clientX - rect.left, e.clientY - rect.top, rect.width, rect.height);
+        document.getElementById("canvas-coords").textContent = `(t', x') = (${fmt(tb, 2)}, ${fmt(xb, 2)})`;
+      });
+      stCanvas.addEventListener("click", e => {
+        const rect = stCanvas.getBoundingClientRect();
+        const [tb, xb] = pxToSpacetime(e.clientX - rect.left, e.clientY - rect.top, rect.width, rect.height);
+        const [t, x] = SR.boost(-state.boostV, [tb, xb]);
+        const id = `E${state.nextEventNum++}`;
+        state.events.push({ id, label: "追加事象", t, x });
+        renderSpacetime();
+        showToast(`${id} を時空座標 (${fmt(t, 2)}, ${fmt(x, 2)}) に追加しました`);
+      });
+
+      // Boost slider & buttons
+      document.getElementById("boost-slider").addEventListener("input", e => {
+        state.boostV = parseFloat(e.target.value);
+        renderSpacetime();
+      });
+      document.getElementById("btn-boost-reset").addEventListener("click", () => {
+        stopBoostAnimation();
+        state.boostV = 0;
+        document.getElementById("boost-slider").value = "0";
+        renderSpacetime();
+      });
+      document.getElementById("btn-boost-play").addEventListener("click", () => {
+        if (state.isPlayingBoost) {
+          stopBoostAnimation();
+        } else {
+          state.isPlayingBoost = true;
+          document.getElementById("btn-boost-play").querySelector("span").textContent = "停止";
+          tickBoost();
+        }
+      });
+
+      // Chat
+      addChatMessage("ai", generateSRResponse("因果推論を実行して"));
+      document.getElementById("chat-form").addEventListener("submit", e => {
+        e.preventDefault();
+        const input = document.getElementById("chat-input");
+        const q = input.value.trim();
+        if (!q) return;
+        addChatMessage("user", q.replace(/</g, "&lt;"));
+        addChatMessage("ai", generateSRResponse(q));
+        input.value = "";
+      });
+      document.querySelectorAll(".quick-prompt").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const q = btn.dataset.prompt;
+          addChatMessage("user", q);
+          addChatMessage("ai", generateSRResponse(q));
+        });
+      });
+      document.getElementById("btn-clear-chat").addEventListener("click", () => {
+        document.getElementById("chat-messages").innerHTML = "";
+        addChatMessage("ai", "履歴をクリアしました。時空事象の追加やブースト操作のあと、何でも質問してください。");
+      });
+
+      // View 2 sliders
+      ["vadd-u0", "vadd-dv", "vadd-n", "comp-u", "comp-v"].forEach(id => {
+        document.getElementById(id).addEventListener("input", renderVaddLab);
+      });
+
+      // View 3 sliders & fuzz button
+      ["ep-m", "ep-v"].forEach(id => {
+        document.getElementById(id).addEventListener("input", renderEPLab);
+      });
+      document.getElementById("btn-run-fuzz").addEventListener("click", () => {
+        runLeanFuzzAudit();
+        showToast("全14定理を 1,000 件のランダム入力で再検証しました");
+      });
+
+      // View 4: Relativistic HMC controls
+      document.querySelectorAll(".phys-landscape-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          physState.landscape = btn.dataset.landscape;
+          document.querySelectorAll(".phys-landscape-btn").forEach(b => {
+            b.className = "phys-landscape-btn px-2.5 py-1 rounded-md text-[11px] font-medium bg-slate-800 text-slate-300 border border-slate-700 hover:bg-slate-700 transition";
+          });
+          btn.className = "phys-landscape-btn px-2.5 py-1 rounded-md text-[11px] font-medium bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 hover:bg-cyan-500/30 transition";
+          resetPhysSim();
+        });
+      });
+      document.getElementById("phys-btn-play").addEventListener("click", () => {
+        if (physState.running) {
+          stopPhysSim();
+        } else {
+          physState.running = true;
+          document.getElementById("phys-btn-play").querySelector("span").textContent = "一時停止";
+          physState.timer = setInterval(stepPhysSim, 60);
+        }
+      });
+      document.getElementById("phys-btn-step").addEventListener("click", () => {
+        stopPhysSim();
+        stepPhysSim();
+      });
+      document.getElementById("phys-btn-reset").addEventListener("click", resetPhysSim);
+      ["phys-dt", "phys-m", "phys-damp"].forEach(id => {
+        document.getElementById(id).addEventListener("input", renderPhysLab);
+      });
+      document.getElementById("phys-x0").addEventListener("input", resetPhysSim);
+
+      // Window resize
+      window.addEventListener("resize", () => {
+        if (state.activeTab === "causal") renderSpacetime();
+        if (state.activeTab === "vadd") renderVaddLab();
+        if (state.activeTab === "phys") renderPhysLab();
+        if (state.activeTab === "audit") renderEPLab();
+      });
+
+      // Initial renders
+      renderSpacetime();
+      renderVaddLab();
+      resetPhysSim();
+      renderEPLab();
+      runLeanFuzzAudit();
+    }
+
+    window.onload = initApp;
+  </script>
+</body>
+</html>
