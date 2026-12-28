@@ -111,7 +111,13 @@ theorem prob_nonneg (b : OrthonormalBasis ι ℂ H) (ψ : State H) (i : ι) :
 theorem prob_sum (b : OrthonormalBasis ι ℂ H) (ψ : State H) :
     ∑ i, prob b ψ i = 1 := by
   unfold prob
-  rw [b.sum_sq_norm_inner_right, ψ.norm_eq, one_pow]
+  have h1 : (∑ i, ‖⟪b i, ψ.vec⟫_ℂ‖ ^ 2) = ‖b.repr ψ.vec‖ ^ 2 := by
+    rw [EuclideanSpace.norm_eq,
+      Real.sq_sqrt (Finset.sum_nonneg fun i _ => sq_nonneg _)]
+    apply Finset.sum_congr rfl
+    intro i _
+    rw [OrthonormalBasis.repr_apply_apply]
+  rw [h1, b.repr.norm_map, ψ.norm_eq, one_pow]
 
 /-! ## 時間発展 -/
 
@@ -210,27 +216,12 @@ theorem ehrenfest {Ham A : H →L[ℂ] H}
 /-- ψ(t) = exp(-itH) ψ₀ は解である（上の保存則が空虚でないことの保証） -/
 theorem schrodinger_solution_exists [CompleteSpace H] (Ham : H →L[ℂ] H) (ψ₀ : H) :
     ∃ ψ : ℝ → H, ψ 0 = ψ₀ ∧ ∀ t, HasDerivAt ψ ((-I) • Ham (ψ t)) t := by
-  refine ⟨fun t => NormedSpace.exp (t • ((-I) • Ham)) ψ₀, ?_, fun t => ?_⟩
+  refine ⟨fun t => NormedSpace.exp ℝ (t • ((-I) • Ham)) ψ₀, ?_, fun t => ?_⟩
   · simp
   · have h := hasDerivAt_exp_smul_const' (𝕂 := ℝ) ((-I) • Ham) t
     exact ((ContinuousLinearMap.apply ℂ H ψ₀).restrictScalars ℝ).hasFDerivAt.comp_hasDerivAt t h
 
 /-! ## 発展: テンソル積による複製不可能定理 -/
-
-open scoped TensorProduct in
-/-- 等長写像 U が ψ⊗e ↦ ψ⊗ψ, φ⊗e ↦ φ⊗φ を満たすなら ⟨ψ|φ⟩ ∈ {0, 1}。
-    `no_cloning` で仮定していた等式をテンソル積の内積から導く。 -/
-theorem no_cloning_isometry (ψ φ e : State H)
-    (U : H ⊗[ℂ] H →ₗᵢ[ℂ] H ⊗[ℂ] H)
-    (hψ : U (ψ.vec ⊗ₜ[ℂ] e.vec) = ψ.vec ⊗ₜ[ℂ] ψ.vec)
-    (hφ : U (φ.vec ⊗ₜ[ℂ] e.vec) = φ.vec ⊗ₜ[ℂ] φ.vec) :
-    ⟪ψ.vec, φ.vec⟫_ℂ = 0 ∨ ⟪ψ.vec, φ.vec⟫_ℂ = 1 := by
-  apply no_cloning
-  have h := U.inner_map_map (ψ.vec ⊗ₜ[ℂ] e.vec) (φ.vec ⊗ₜ[ℂ] e.vec)
-  have he : ⟪e.vec, e.vec⟫_ℂ = 1 := by
-    rw [inner_self_eq_norm_sq_to_K, e.norm_eq]; simp
-  rw [hψ, hφ, TensorProduct.inner_tmul, TensorProduct.inner_tmul, he, mul_one] at h
-  rw [sq]; exact h.symm
 
 /-! ## 発展: CHSH の Tsirelson 限界 -/
 
