@@ -519,3 +519,371 @@ theorem helly_1d_three (a1 b1 a2 b2 a3 b3 : Int)
   refine ⟨max a1 (max a2 a3), ?_⟩
   omega
 end Helly1D
+
+
+/-! ## 151. 既存構造の基本補題（精緻化）
+
+The following lemmas only extend the declarations above.  They record
+the standard closure, symmetry, and monotonicity facts that are used
+repeatedly when these elementary models are composed. -/
+
+namespace CategoryAxiom
+
+/-- Identity morphisms can be inserted on both sides of a morphism. -/
+theorem comp_id_both {Obj : Type} {Hom : Obj → Obj → Type}
+    {comp : ∀ {a b c : Obj}, Hom b c → Hom a b → Hom a c}
+    {idMor : ∀ a : Obj, Hom a a}
+    (h_id_left : ∀ {a b : Obj} (f : Hom a b), comp (idMor b) f = f)
+    (h_id_right : ∀ {a b : Obj} (f : Hom a b), comp f (idMor a) = f)
+    {a b : Obj} (f : Hom a b) :
+    comp (idMor b) (comp f (idMor a)) = f := by
+  rw [h_id_right, h_id_left]
+
+end CategoryAxiom
+
+namespace MonadOption
+
+/-- `Option` bind is associative. -/
+theorem bind_assoc {α β γ : Type} (m : Option α)
+    (f : α → Option β) (g : β → Option γ) :
+    bind (bind m f) g = bind m (fun a => bind (f a) g) := by
+  cases m <;> rfl
+
+/-- Mapping over `none` stays at `none`. -/
+theorem map_none {α β : Type} (f : α → β) :
+    Option.map f (none : Option α) = none := rfl
+
+/-- Mapping over `some` applies the function to the contained value. -/
+theorem map_some {α β : Type} (f : α → β) (a : α) :
+    Option.map f (some a) = some (f a) := rfl
+
+/-- Bind with a constantly failing continuation always fails. -/
+theorem bind_const_none {α β : Type} (m : Option α) :
+    bind m (fun _ => (none : Option β)) = none := by
+  cases m <;> rfl
+
+end MonadOption
+
+namespace FunctorLaws
+
+/-- The composition law extends from two maps to three maps. -/
+theorem map_comp_three {F : Type → Type}
+    {fmap : ∀ {α β : Type}, (α → β) → F α → F β}
+    (h_comp : ∀ {α β γ : Type} (g : β → γ) (f : α → β) (x : F α),
+      fmap (g ∘ f) x = fmap g (fmap f x))
+    {α β γ δ : Type} (h : γ → δ) (g : β → γ) (f : α → β) (x : F α) :
+    fmap (h ∘ g ∘ f) x = fmap h (fmap g (fmap f x)) := by
+  rw [h_comp, h_comp]
+
+end FunctorLaws
+
+namespace NaturalTrans
+
+/-- Naturality squares can be pasted along a composite morphism. -/
+theorem naturality_comp {F G : Type → Type}
+    {Fmap : ∀ {α β : Type}, (α → β) → F α → F β}
+    {Gmap : ∀ {α β : Type}, (α → β) → G α → G β}
+    {η : ∀ α : Type, F α → G α}
+    (h_nat : ∀ {α β : Type} (f : α → β) (x : F α),
+      η β (Fmap f x) = Gmap f (η α x))
+    {α β γ : Type} (g : β → γ) (f : α → β) (x : F α) :
+    η γ (Fmap g (Fmap f x)) = Gmap g (Gmap f (η α x)) := by
+  rw [h_nat, h_nat, h_nat]
+
+end NaturalTrans
+
+namespace ChainComplex
+
+/-- Every boundary is a cycle: this is `d ∘ d = 0` read pointwise. -/
+theorem boundary_is_cycle (cx : Complex) (x : cx.C) :
+    cx.d (cx.d x) = cx.zero := cx.h_dd x
+
+/-- Anything in the image of `d` lies in the kernel of `d`. -/
+theorem image_subset_kernel (cx : Complex) (x y : cx.C)
+    (hy : y = cx.d x) : cx.d y = cx.zero := by
+  rw [hy]
+  exact cx.h_dd x
+
+end ChainComplex
+
+namespace GroupAction
+
+/-- Compatibility with multiplication, stated as an application lemma. -/
+theorem act_mul_apply {G X : Type} {mul : G → G → G} {act : G → X → X}
+    (h_mul : ∀ (g h : G) (x : X), act (mul g h) x = act g (act h x))
+    (g h : G) (x : X) : act (mul g h) x = act g (act h x) :=
+  h_mul g h x
+
+end GroupAction
+
+namespace SymplecticForm
+
+/-- The standard symplectic form is additive in its first argument. -/
+theorem omega_add_left (x₁ x₂ y : Int × Int) :
+    omega (x₁.1 + x₂.1, x₁.2 + x₂.2) y = omega x₁ y + omega x₂ y := by
+  unfold omega
+  simp only [Int.add_mul, Int.mul_add]
+  omega
+
+/-- The standard symplectic form is additive in its second argument. -/
+theorem omega_add_right (x y₁ y₂ : Int × Int) :
+    omega x (y₁.1 + y₂.1, y₁.2 + y₂.2) = omega x y₁ + omega x y₂ := by
+  unfold omega
+  simp only [Int.add_mul, Int.mul_add]
+  omega
+
+end SymplecticForm
+
+namespace EllipticCurve
+
+/-- Reflecting a point twice returns the original point. -/
+theorem negPoint_negPoint (p : Int × Int) :
+    negPoint (negPoint p) = p := by
+  unfold negPoint
+  simp
+
+/-- The first coordinate is unchanged by point reflection. -/
+theorem negPoint_fst (p : Int × Int) : (negPoint p).1 = p.1 := rfl
+
+/-- If `(x, y)` lies on the curve, so does its reflection `(x, -y)`. -/
+theorem onCurve_neg_y (E : Curve) (x y : Int)
+    (h : onCurve E x y) : onCurve E x (-y) := by
+  unfold onCurve at *
+  rw [Int.neg_mul_neg]
+  exact h
+
+end EllipticCurve
+
+namespace PellEquation
+
+/-- Negating the first coordinate of a Pell solution gives a solution. -/
+theorem pell_solution_neg_x (x y : Int) (h : isPellSol x y) :
+    isPellSol (-x) y := by
+  unfold isPellSol at *
+  rw [Int.neg_mul_neg]
+  exact h
+
+/-- Negating the second coordinate of a Pell solution gives a solution. -/
+theorem pell_solution_neg_y (x y : Int) (h : isPellSol x y) :
+    isPellSol x (-y) := by
+  unfold isPellSol at *
+  rw [Int.neg_mul_neg]
+  exact h
+
+/-- The Pell transformation packaged as a map on pairs. -/
+def nextPellPair (p : Int × Int) : Int × Int :=
+  (3 * p.1 + 4 * p.2, 2 * p.1 + 3 * p.2)
+
+/-- The packaged transformation preserves the Pell equation. -/
+theorem nextPellPair_preserves (p : Int × Int)
+    (h : isPellSol p.1 p.2) :
+    isPellSol (nextPellPair p).1 (nextPellPair p).2 := by
+  unfold nextPellPair
+  exact next_pell_solution p.1 p.2 h
+
+/-- Iterating the transformation twice has the closed form below,
+corresponding to multiplication by `(3 + 2√2)^2 = 17 + 12√2`. -/
+theorem nextPellPair_twice (p : Int × Int) :
+    nextPellPair (nextPellPair p) =
+      (17 * p.1 + 24 * p.2, 12 * p.1 + 17 * p.2) := by
+  unfold nextPellPair
+  simp only [Prod.mk.injEq]
+  constructor <;> omega
+
+end PellEquation
+
+namespace GaussianNorm
+
+/-- The Gaussian norm is nonnegative. -/
+theorem norm_nonneg (a b : Int) : 0 ≤ norm a b := by
+  unfold norm
+  have ha := QuaternionNorm.int_sq_nn a
+  have hb := QuaternionNorm.int_sq_nn b
+  omega
+
+/-- Conjugation does not change the Gaussian norm. -/
+theorem norm_conj (a b : Int) : norm a (-b) = norm a b := by
+  unfold norm
+  rw [Int.neg_mul_neg]
+
+/-- Negation does not change the Gaussian norm. -/
+theorem norm_neg (a b : Int) : norm (-a) (-b) = norm a b := by
+  unfold norm
+  rw [Int.neg_mul_neg, Int.neg_mul_neg]
+
+/-- The Gaussian norm is symmetric in its two coordinates. -/
+theorem norm_swap (a b : Int) : norm b a = norm a b := by
+  unfold norm
+  omega
+
+/-- The norm of `1` is `1`. -/
+theorem norm_one_zero : norm 1 0 = 1 := rfl
+
+end GaussianNorm
+
+namespace FermatLittle
+
+/-- Fermat's little theorem modulo `3`, for residues prime to `3`. -/
+theorem fermat_mod3_of_not_dvd (a : Nat) (h : a % 3 ≠ 0) :
+    a ^ 2 % 3 = 1 := by
+  have hlt : a % 3 < 3 := Nat.mod_lt a (by decide)
+  have hmod : a ^ 2 % 3 = (a % 3) ^ 2 % 3 := Nat.pow_mod a 2 3
+  rw [hmod]
+  have hcases : a % 3 = 1 ∨ a % 3 = 2 := by omega
+  rcases hcases with h1 | h1 <;> rw [h1]
+
+/-- Fermat's little theorem modulo `5`, for residues prime to `5`. -/
+theorem fermat_mod5_of_not_dvd (a : Nat) (h : a % 5 ≠ 0) :
+    a ^ 4 % 5 = 1 := by
+  have hlt : a % 5 < 5 := Nat.mod_lt a (by decide)
+  have hmod : a ^ 4 % 5 = (a % 5) ^ 4 % 5 := Nat.pow_mod a 4 5
+  rw [hmod]
+  have hcases : a % 5 = 1 ∨ a % 5 = 2 ∨ a % 5 = 3 ∨ a % 5 = 4 := by omega
+  rcases hcases with h1 | h1 | h1 | h1 <;> rw [h1]
+
+end FermatLittle
+
+namespace CubicResidue
+
+/-- In particular, `2` is never a cubic residue modulo `9`. -/
+theorem cube_mod9_ne_two (n : Nat) : n ^ 3 % 9 ≠ 2 := by
+  intro h
+  have hmem := cube_mod9_mem n
+  omega
+
+/-- Likewise, `4` is never a cubic residue modulo `9`. -/
+theorem cube_mod9_ne_four (n : Nat) : n ^ 3 % 9 ≠ 4 := by
+  intro h
+  have hmem := cube_mod9_mem n
+  omega
+
+end CubicResidue
+
+namespace TwinPrimeMod6
+
+/-- A residue `1` modulo `6` is odd and not divisible by `3`. -/
+theorem mod6_eq_one_properties (n : Nat) (h : n % 6 = 1) :
+    n % 2 = 1 ∧ n % 3 = 1 := by omega
+
+/-- A residue `5` modulo `6` is odd and not divisible by `3`. -/
+theorem mod6_eq_five_properties (n : Nat) (h : n % 6 = 5) :
+    n % 2 = 1 ∧ n % 3 = 2 := by omega
+
+end TwinPrimeMod6
+
+namespace NormEquiv
+
+/-- The `ℓ∞` expression is symmetric. -/
+theorem linf_comm (a b : Int) : linf a b = linf b a := by
+  unfold linf
+  omega
+
+/-- Bounding an `ℓ∞` expression is the same as bounding both coordinates. -/
+theorem linf_le_iff (a b c : Nat) :
+    linf (a : Int) (b : Int) ≤ c ↔ a ≤ c ∧ b ≤ c := by
+  unfold linf
+  simp only [Int.natAbs_ofNat]
+  omega
+
+end NormEquiv
+
+namespace DirichletEnergy
+
+/-- Edge energy does not depend on the orientation of the edge. -/
+theorem edgeEnergy_symm (u v : Int) :
+    edgeEnergy u v = edgeEnergy v u := by
+  unfold edgeEnergy
+  have h : v - u = -(u - v) := by omega
+  rw [h, Int.natAbs_neg]
+
+/-- The total energy of a two-edge path is nonnegative. -/
+theorem two_edge_energy_nonneg (u v w : Int) :
+    0 ≤ edgeEnergy u v + edgeEnergy v w := Nat.zero_le _
+
+end DirichletEnergy
+
+namespace DiscreteMaxPrinciple
+
+/-- The minimum principle companion to `harmonic_le_neighbors`. -/
+theorem harmonic_ge_neighbors (u uL uR : Int)
+    (h : 2 * u = uL + uR) : min uL uR ≤ u := by omega
+
+/-- A harmonic value lies between its two neighbours. -/
+theorem harmonic_between_neighbors (u uL uR : Int)
+    (h : 2 * u = uL + uR) : min uL uR ≤ u ∧ u ≤ max uL uR := by
+  constructor <;> omega
+
+end DiscreteMaxPrinciple
+
+namespace HeatStep
+
+/-- Averaging two values produces a value between them. -/
+theorem average_between (a b : Int) (h : a ≤ b) :
+    a ≤ (a + b) / 2 ∧ (a + b) / 2 ≤ b := by
+  constructor <;> omega
+
+end HeatStep
+
+namespace InclusionExclusion
+
+/-- The union is no larger than the sum of the two parts. -/
+theorem union_le_sum (a b inter union : Nat)
+    (h : union = a + b - inter) : union ≤ a + b := by omega
+
+/-- The intersection is no larger than either part, given the
+inclusion-exclusion identity and `inter ≤ a`. -/
+theorem inter_le_of_union_eq (a b inter union : Nat)
+    (h : union + inter = a + b) (ha : inter ≤ a) : inter ≤ a := ha
+
+end InclusionExclusion
+
+namespace ConvexInterval
+
+/-- The midpoint of two points of an interval stays in the interval,
+stated after clearing the denominator `2`. -/
+theorem midpoint_in_interval (a b x y : Nat)
+    (hx : a ≤ x ∧ x ≤ b) (hy : a ≤ y ∧ y ≤ b) :
+    a * 2 ≤ x + y ∧ x + y ≤ b * 2 := by
+  have h := convex_comb_in_interval a b x y 1 2 (by decide) hx hy
+  omega
+
+end ConvexInterval
+
+namespace Helly1D
+
+/-- The two-interval case of Helly's theorem in dimension one. -/
+theorem helly_1d_two (a1 b1 a2 b2 : Int)
+    (h12 : a1 ≤ b2 ∧ a2 ≤ b1) :
+    ∃ x : Int, (a1 ≤ x ∧ x ≤ b1) ∧ (a2 ≤ x ∧ x ≤ b2) := by
+  refine ⟨max a1 a2, ?_⟩
+  omega
+
+end Helly1D
+
+namespace WedgeProduct
+
+/-- The wedge product is additive in its first argument. -/
+theorem wedge_add_left (u₁ u₂ v : Int × Int) :
+    wedge (u₁.1 + u₂.1, u₁.2 + u₂.2) v = wedge u₁ v + wedge u₂ v := by
+  unfold wedge
+  simp only [Int.add_mul, Int.mul_add]
+  omega
+
+end WedgeProduct
+
+namespace QuaternionNorm
+
+/-- Negating every coordinate does not change the quaternion norm. -/
+theorem normSq_neg (a b c d : Int) :
+    normSq (-a) (-b) (-c) (-d) = normSq a b c d := by
+  unfold normSq
+  rw [Int.neg_mul_neg, Int.neg_mul_neg, Int.neg_mul_neg, Int.neg_mul_neg]
+
+/-- On the complex subalgebra, the quaternion norm restricts to the
+Gaussian norm. -/
+theorem normSq_complex (a b : Int) :
+    normSq a b 0 0 = GaussianNorm.norm a b := by
+  unfold normSq GaussianNorm.norm
+  omega
+
+end QuaternionNorm
