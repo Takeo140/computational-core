@@ -551,3 +551,57 @@ theorem telescoping_sum (f : Nat → Int) :
       simp only [sumDiff, ih]
       omega
 end TelescopingSum
+
+
+/-! ## Refinement: consequences and reusable interface lemmas -/
+namespace FrontierMathVol2Refinement
+
+open BinaryTreeLeaves
+
+/-- Number of nodes (leaves and internal nodes) in a binary tree. -/
+def nodes : BTree → Nat
+  | .leaf     => 1
+  | .node l r => 1 + nodes l + nodes r
+
+/-- Leaves of a node are the leaves of its two subtrees combined. -/
+theorem leaves_node (l r : BTree) :
+    leaves (.node l r) = leaves l + leaves r := rfl
+
+/-- Every binary tree has at least as many nodes as leaves. -/
+theorem leaves_le_nodes : ∀ t : BTree, leaves t ≤ nodes t
+  | .leaf => by simp [leaves, nodes]
+  | .node l r => by
+      have hl := leaves_le_nodes l
+      have hr := leaves_le_nodes r
+      simp [leaves, nodes]; omega
+
+/-- Adding two leaves in succession still preserves the tree equation. -/
+theorem add_two_leaves_preserves_tree_eq (v e : Nat) (h : v = e + 1) :
+    v + 2 = (e + 2) + 1 := by omega
+
+/-- In contrast to a triangle, a four-cycle is two-colorable. -/
+theorem four_cycle_2_colorable :
+    ∃ c1 c2 c3 c4 : Bool, c1 ≠ c2 ∧ c2 ≠ c3 ∧ c3 ≠ c4 ∧ c4 ≠ c1 :=
+  ⟨true, false, true, false, by decide⟩
+
+/-- A zero prior makes the Bayes numerator vanish. -/
+theorem bayes_zero_prior (pB_given_A : Int) : 0 * pB_given_A = 0 := by simp
+
+/-- In a zero-sum game, one payoff is the negation of the other. -/
+theorem zero_sum_antisymm {u v : Int} (h : u + v = 0) : u = -v := by omega
+
+/-- The telescoping difference sum of a constant sequence is zero. -/
+theorem sumDiff_const (c : Int) (n : Nat) :
+    TelescopingSum.sumDiff (fun _ => c) n = 0 := by
+  rw [TelescopingSum.telescoping_sum]; simp
+
+/-- Shifting a sequence by a constant does not change its difference sum. -/
+theorem sumDiff_add_const (f : Nat → Int) (c : Int) (n : Nat) :
+    TelescopingSum.sumDiff (fun k => f k + c) n =
+      TelescopingSum.sumDiff f n := by
+  rw [TelescopingSum.telescoping_sum, TelescopingSum.telescoping_sum]; omega
+
+/-- The empty telescoping sum is zero for every sequence. -/
+theorem sumDiff_zero (f : Nat → Int) : TelescopingSum.sumDiff f 0 = 0 := rfl
+
+end FrontierMathVol2Refinement
