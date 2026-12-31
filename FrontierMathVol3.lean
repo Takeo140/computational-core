@@ -900,17 +900,8 @@ theorem normSq_neg (a b c d : Int) :
   unfold normSq
   rw [Int.neg_mul_neg, Int.neg_mul_neg, Int.neg_mul_neg, Int.neg_mul_neg]
 
-/-- The quaternion norm is nonnegative. -/
-theorem normSq_nonneg (a b c d : Int) : 0 ≤ normSq a b c d := by
-  unfold normSq
-  have ha : 0 ≤ a * a := Int.mul_self_nonneg a
-  have hb : 0 ≤ b * b := Int.mul_self_nonneg b
-  have hc : 0 ≤ c * c := Int.mul_self_nonneg c
-  have hd : 0 ≤ d * d := Int.mul_self_nonneg d
-  omega
-
-/-- On the complex subalgebra, the quaternion norm restricts to the
-Gaussian norm. -/
+/--
+On the complex subalgebra, the quaternion norm restricts to the Gaussian norm. -/
 theorem normSq_complex (a b : Int) :
     normSq a b 0 0 = GaussianNorm.norm a b := by
   unfold normSq GaussianNorm.norm
