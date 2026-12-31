@@ -491,3 +491,75 @@ def emit (isSafe : Bool) (content : String) : String :=
 theorem unsafe_never_emitted (content : String) :
     emit false content = "" := rfl
 end SafetyGuardrail
+
+
+/-! ## Refinement: consequences and reusable interface lemmas -/
+namespace FrontierCS50Refinement
+
+/-- Preference is irreflexive: no response is strictly preferred to itself. -/
+theorem prefers_irrefl (r : Int) : ¬ DPOPreference.prefers r r := by
+  unfold DPOPreference.prefers; omega
+
+/-- Preference is transitive, so ranked responses can be chained. -/
+theorem prefers_trans {a b c : Int}
+    (hab : DPOPreference.prefers a b) (hbc : DPOPreference.prefers b c) :
+    DPOPreference.prefers a c := by
+  unfold DPOPreference.prefers at *; omega
+
+/-- Preference is asymmetric: both directions cannot hold at once. -/
+theorem prefers_asymm {a b : Int} (h : DPOPreference.prefers a b) :
+    ¬ DPOPreference.prefers b a := by
+  unfold DPOPreference.prefers at *; omega
+
+/-- A safe payload passes the guardrail unchanged. -/
+theorem emit_safe (content : String) :
+    SafetyGuardrail.emit true content = content := rfl
+
+/-- Applying the same guardrail decision twice changes nothing further. -/
+theorem emit_idempotent (isSafe : Bool) (content : String) :
+    SafetyGuardrail.emit isSafe (SafetyGuardrail.emit isSafe content) =
+      SafetyGuardrail.emit isSafe content := by
+  cases isSafe <;> rfl
+
+/-- If prompt and retrieved document fit, the prompt alone fits the budget. -/
+theorem prompt_le_budget {promptLen docLen budget : Nat}
+    (h : promptLen + docLen ≤ budget) : promptLen ≤ budget := by omega
+
+/-- Shrinking a retrieved document preserves the context-budget fit. -/
+theorem smaller_doc_fits {promptLen docLen docLen' budget : Nat}
+    (h : promptLen + docLen ≤ budget) (hle : docLen' ≤ docLen) :
+    promptLen + docLen' ≤ budget := by omega
+
+/-- Routing to no experts costs nothing. -/
+theorem moe_zero_cost (expertCost : Nat) : 0 * expertCost = 0 := by simp
+
+/-- Expert-routing cost is monotone in the number of selected experts. -/
+theorem moe_cost_mono {a b expertCost : Nat} (h : a ≤ b) :
+    a * expertCost ≤ b * expertCost :=
+  Nat.mul_le_mul h (Nat.le_refl expertCost)
+
+/-- LoRA adapter size is monotone in the adapter rank. -/
+theorem lora_params_mono {d r s : Nat} (h : r ≤ s) :
+    2 * d * r ≤ 2 * d * s :=
+  Nat.mul_le_mul (Nat.le_refl (2 * d)) h
+
+/-- Any rank below a saving rank also saves parameters. -/
+theorem lora_saves_of_rank_le {d r s : Nat} (hd : 0 < d)
+    (hle : r ≤ s) (hs : 2 * s < d) : 2 * d * r < d * d :=
+  LoRARank.lora_saves_params d r hd (by omega)
+
+/-- Accepted speculative tokens chain through a common target token. -/
+theorem speculative_accept_trans {a b c : Nat}
+    (hab : a = b) (hbc : b = c) : a = c :=
+  SpeculativeDecoding.accept_matches_target a c (Eq.trans hab hbc)
+
+/-- Constant federated averaging extends from two clients to three. -/
+theorem federated_avg_three_constant (w1 w2 w3 v : Int) :
+    w1 * v + w2 * v + w3 * v = (w1 + w2 + w3) * v := by
+  rw [FederatedAvg.weighted_avg_constant, FederatedAvg.weighted_avg_constant]
+
+/-- A token budget split into used and remaining parts is conserved. -/
+theorem budget_split_conserved {used remaining budget : Nat}
+    (h : used + remaining = budget) : remaining = budget - used := by omega
+
+end FrontierCS50Refinement
