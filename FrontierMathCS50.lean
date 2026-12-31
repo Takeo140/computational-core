@@ -512,3 +512,75 @@ theorem shorter_strings_fewer (n : Nat) :
     | succ k ih => simp [pow2]; omega
   omega
 end KolmogorovIncomp
+
+
+/-! ## Refinement: consequences and reusable interface lemmas -/
+namespace FrontierMathCS50Refinement
+
+/-- Two nonnegative Dijkstra edges cannot shorten a distance. -/
+theorem dijkstra_two_edges (dist w1 w2 : Nat) :
+    dist ≤ dist + w1 + w2 := by omega
+
+/-- With zero waiting time, Little's law gives an empty system. -/
+theorem littles_law_zero_wait (lam : Nat) : lam * 0 = 0 := by simp
+
+/-- Queue length is monotone (non-strictly) in the arrival rate. -/
+theorem littles_law_mono {lam1 lam2 W : Nat} (h : lam1 ≤ lam2) :
+    lam1 * W ≤ lam2 * W :=
+  Nat.mul_le_mul h (Nat.le_refl W)
+
+/-- Amdahl runtime is bounded below by each of its two components. -/
+theorem amdahl_components_le_total (s p N : Nat) :
+    s ≤ s + p / N ∧ p / N ≤ s + p / N := by omega
+
+/-- A Lyapunov function is nonincreasing over two steps. -/
+theorem lyapunov_two_steps (V : Nat → Nat)
+    (h_dec : ∀ n, V (n + 1) ≤ V n) (n : Nat) : V (n + 2) ≤ V n :=
+  Nat.le_trans (h_dec (n + 1)) (h_dec n)
+
+/-- A Lyapunov function is antitone: later values never exceed earlier ones. -/
+theorem lyapunov_antitone (V : Nat → Nat)
+    (h_dec : ∀ n, V (n + 1) ≤ V n) {m n : Nat} (h : m ≤ n) :
+    V n ≤ V m := by
+  induction h with
+  | refl => exact Nat.le_refl _
+  | step _ ih => exact Nat.le_trans (h_dec _) ih
+
+/-- Sampling exactly at twice the maximum frequency avoids aliasing. -/
+theorem nyquist_exact_threshold (fMax : Nat) :
+    NyquistSampling.noAliasing (2 * fMax) fMax := by
+  unfold NyquistSampling.noAliasing; omega
+
+/-- Raising the sampling rate preserves the no-aliasing condition. -/
+theorem nyquist_mono_sample {fs fs' fMax : Nat}
+    (h : NyquistSampling.noAliasing fs fMax) (hle : fs ≤ fs') :
+    NyquistSampling.noAliasing fs' fMax := by
+  unfold NyquistSampling.noAliasing at *; omega
+
+/-- Lowering the maximum frequency preserves the no-aliasing condition. -/
+theorem nyquist_antitone_fmax {fs fMax fMax' : Nat}
+    (h : NyquistSampling.noAliasing fs fMax) (hle : fMax' ≤ fMax) :
+    NyquistSampling.noAliasing fs fMax' := by
+  unfold NyquistSampling.noAliasing at *; omega
+
+/-- Zero proportional gain contributes nothing, whatever the error. -/
+theorem pid_zero_gain (err : Int) : 0 * err = 0 := by simp
+
+/-- The count of binary strings is positive at every length. -/
+theorem pow2_pos (n : Nat) : 0 < KolmogorovIncomp.pow2 n := by
+  induction n with
+  | zero => simp [KolmogorovIncomp.pow2]
+  | succ k ih => simp [KolmogorovIncomp.pow2]; omega
+
+/-- One more bit exactly doubles the number of binary strings. -/
+theorem pow2_succ (n : Nat) :
+    KolmogorovIncomp.pow2 (n + 1) = 2 * KolmogorovIncomp.pow2 n := rfl
+
+/-- Longer binary strings are at least as numerous as shorter ones. -/
+theorem pow2_mono {m n : Nat} (h : m ≤ n) :
+    KolmogorovIncomp.pow2 m ≤ KolmogorovIncomp.pow2 n := by
+  induction h with
+  | refl => exact Nat.le_refl _
+  | step _ ih => simp [KolmogorovIncomp.pow2]; omega
+
+end FrontierMathCS50Refinement
